@@ -471,7 +471,12 @@ describe('PortfolioService', () => {
     expect(apiServiceMock.delete).toHaveBeenCalledWith('/admin/social-links/soc-1');
 
     service.reorderAdminSocialLinks(['soc-2', 'soc-1']).subscribe();
-    expect(apiServiceMock.patch).toHaveBeenCalledWith('/admin/social-links/reorder', { linkIds: ['soc-2', 'soc-1'] });
+    expect(apiServiceMock.patch).toHaveBeenCalledWith('/admin/social-links/reorder', {
+      items: [
+        { id: 'soc-2', order: 0 },
+        { id: 'soc-1', order: 1 },
+      ],
+    });
   });
 
   // Admin Media & CV

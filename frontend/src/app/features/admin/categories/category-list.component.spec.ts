@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { MatDialog } from '@angular/material/dialog';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { CategoryListComponent } from './category-list.component';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { Category } from '../../../core/models';
 
 describe('CategoryListComponent', () => {
@@ -20,8 +20,8 @@ describe('CategoryListComponent', () => {
     showSuccess: ReturnType<typeof vi.fn>;
     showError: ReturnType<typeof vi.fn>;
   };
-  let dialogMock: {
-    open: ReturnType<typeof vi.fn>;
+  let confirmDialogMock: {
+    confirm: ReturnType<typeof vi.fn>;
   };
 
   const mockCategories: Category[] = [
@@ -56,8 +56,8 @@ describe('CategoryListComponent', () => {
       showError: vi.fn(),
     };
 
-    dialogMock = {
-      open: vi.fn(),
+    confirmDialogMock = {
+      confirm: vi.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -65,7 +65,7 @@ describe('CategoryListComponent', () => {
       providers: [
         { provide: PortfolioService, useValue: portfolioServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
-        { provide: MatDialog, useValue: dialogMock },
+        { provide: ConfirmDialogService, useValue: confirmDialogMock },
       ],
     }).compileComponents();
 
@@ -140,13 +140,11 @@ describe('CategoryListComponent', () => {
   });
 
   it('should delete category upon dialog confirmation', () => {
-    dialogMock.open.mockReturnValue({
-      afterClosed: () => of(true),
-    });
+    confirmDialogMock.confirm.mockReturnValue(of(true));
 
     component.onDeleteCategory(mockCategories[0]);
 
-    expect(dialogMock.open).toHaveBeenCalled();
+    expect(confirmDialogMock.confirm).toHaveBeenCalled();
     expect(portfolioServiceMock.deleteAdminCategory).toHaveBeenCalledWith('cat-1');
     expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Category deleted successfully.');
   });
@@ -167,9 +165,7 @@ describe('CategoryListComponent', () => {
   });
 
   it('should trigger onDeleteCategory when clicking delete action button in table', () => {
-    dialogMock.open.mockReturnValue({
-      afterClosed: () => of(false),
-    });
+    confirmDialogMock.confirm.mockReturnValue(of(false));
     const deleteSpy = vi.spyOn(component, 'onDeleteCategory');
     const deleteBtns = fixture.nativeElement.querySelectorAll('button[aria-label="Delete category"]');
     expect(deleteBtns.length).toBe(2);

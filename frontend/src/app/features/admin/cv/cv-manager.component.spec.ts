@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { MatDialog } from '@angular/material/dialog';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { CvManagerComponent } from './cv-manager.component';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 
 describe('CvManagerComponent', () => {
   let component: CvManagerComponent;
@@ -20,8 +20,8 @@ describe('CvManagerComponent', () => {
     showSuccess: ReturnType<typeof vi.fn>;
     showError: ReturnType<typeof vi.fn>;
   };
-  let dialogMock: {
-    open: ReturnType<typeof vi.fn>;
+  let confirmDialogMock: {
+    confirm: ReturnType<typeof vi.fn>;
   };
 
   const mockCvData = {
@@ -45,8 +45,8 @@ describe('CvManagerComponent', () => {
       showError: vi.fn(),
     };
 
-    dialogMock = {
-      open: vi.fn(),
+    confirmDialogMock = {
+      confirm: vi.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -54,7 +54,7 @@ describe('CvManagerComponent', () => {
       providers: [
         { provide: PortfolioService, useValue: portfolioServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
-        { provide: MatDialog, useValue: dialogMock },
+        { provide: ConfirmDialogService, useValue: confirmDialogMock },
       ],
     }).compileComponents();
 
@@ -99,12 +99,10 @@ describe('CvManagerComponent', () => {
   });
 
   it('should delete active CV upon confirmation', () => {
-    dialogMock.open.mockReturnValue({
-      afterClosed: () => of(true),
-    });
+    confirmDialogMock.confirm.mockReturnValue(of(true));
 
     component.onDeleteCv();
-    expect(dialogMock.open).toHaveBeenCalled();
+    expect(confirmDialogMock.confirm).toHaveBeenCalled();
     expect(portfolioServiceMock.deleteAdminCv).toHaveBeenCalled();
     expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Active CV deleted successfully.');
   });

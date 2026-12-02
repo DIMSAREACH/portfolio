@@ -337,10 +337,9 @@ export class AdminSidebarComponent implements OnInit, OnDestroy {
       ],
     },
     {
-      groupName: 'Media & Communications',
-      groupNameKh: 'ប្រព័ន្ធផ្សព្វផ្សាយ & ទំនាក់ទំនង',
+      groupName: 'Communications',
+      groupNameKh: 'ទំនាក់ទំនង & ឯកសារ',
       items: [
-        { label: 'Media', labelKh: 'មេឌា', path: '/admin/media', icon: 'media' },
         { label: 'Messages', labelKh: 'សារទំនាក់ទំនង', path: '/admin/messages', icon: 'messages' },
         { label: 'CV / Resume', labelKh: 'ប្រវត្តិរូបសង្ខេប', path: '/admin/cv', icon: 'cv' },
       ],

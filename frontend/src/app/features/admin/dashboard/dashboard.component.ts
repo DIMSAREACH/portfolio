@@ -127,7 +127,14 @@ import { DashboardStats } from '../../../core/models';
               <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" [class.font-khmer]="isKhmer()">
                 {{ isKhmer() ? 'គម្រោងសរុប' : 'Total Projects' }}
               </span>
-              <div class="text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5 tracking-tight">{{ s.totalProjects }}</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <div class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">{{ s.totalProjects }}</div>
+                @if ((s.totalProjectViews ?? 0) > 0) {
+                  <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                    ({{ s.totalProjectViews }} views)
+                  </span>
+                }
+              </div>
             </div>
             <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs" [class.font-khmer]="isKhmer()">
               <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
@@ -467,6 +474,50 @@ import { DashboardStats } from '../../../core/models';
             </div>
           </div>
         </div>
+
+        <!-- Section 3: Top Viewed Projects Analytics -->
+        @if (s.topProjects && s.topProjects.length > 0) {
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white" [class.font-khmer]="isKhmer()">
+                  {{ isKhmer() ? 'គម្រោងដែលមានអ្នកមើលច្រើនបំផុត' : 'Top Viewed Projects' }}
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Total cumulative case study views: <span class="font-bold text-slate-700 dark:text-slate-200">{{ s.totalProjectViews ?? 0 }}</span>
+                </p>
+              </div>
+              <a routerLink="/admin/projects" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                Manage Projects &rarr;
+              </a>
+            </div>
+
+            <div class="space-y-3">
+              @for (proj of s.topProjects; track proj._id) {
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <a
+                      [routerLink]="['/projects', proj.slug]"
+                      target="_blank"
+                      class="font-semibold text-slate-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 truncate max-w-[70%]"
+                    >
+                      {{ proj.title?.en || proj.title?.kh || proj.slug }}
+                    </a>
+                    <span class="font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+                      {{ proj.viewCount }} views
+                    </span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
+                      [style.width.%]="getProjectViewPercent(proj.viewCount, s.topProjects)"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
       }
     </div>
   `,
@@ -541,5 +592,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
       hour: '2-digit',
       minute: '2-digit',
     });
+  }
+
+  public getProjectViewPercent(viewCount: number, topProjects: { viewCount: number }[]): number {
+    const maxViews = Math.max(...topProjects.map((p) => p.viewCount || 0), 1);
+    return Math.max(4, Math.round(((viewCount || 0) / maxViews) * 100));
   }
 }

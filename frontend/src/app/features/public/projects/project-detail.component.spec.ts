@@ -238,4 +238,38 @@ describe('ProjectDetailComponent', () => {
     expect(component.error()).toBeTruthy();
     expect(component.isLoading()).toBe(false);
   });
+
+  it('should compute Table of Contents, code copy buttons, and keyboard screenshot lightbox', () => {
+    fixture.detectChanges();
+
+    const toc = component.tableOfContents();
+    expect(toc.map((t) => t.id)).toEqual([
+      'section-problem',
+      'section-solution',
+      'section-overview',
+      'section-features',
+      'section-gallery',
+      'section-takeaways',
+    ]);
+
+    const codeHtml = component.renderMarkdown('```ts\nconst x = 1;\n```');
+    expect(codeHtml).toContain('code-copy-btn');
+    expect(codeHtml).toContain('<pre');
+
+    expect(component.galleryImages()).toEqual([
+      'https://example.com/hero.jpg',
+      'https://example.com/shot1.jpg',
+      'https://example.com/shot2.jpg',
+    ]);
+
+    component.openLightbox('https://example.com/shot1.jpg');
+    expect(component.lightboxIndex()).toBe(1);
+    expect(component.activeLightboxImage()).toBe('https://example.com/shot1.jpg');
+
+    component.onKeyDown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(component.lightboxIndex()).toBe(2);
+
+    component.onKeyDown(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(component.lightboxIndex()).toBeNull();
+  });
 });

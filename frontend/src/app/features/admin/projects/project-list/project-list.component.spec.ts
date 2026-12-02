@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { ProjectListComponent } from './project-list.component';
 import { PortfolioService } from '../../../../core/services/portfolio.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../../core/services/confirm-dialog.service';
 import { Project } from '../../../../core/models';
 
 describe('ProjectListComponent', () => {
@@ -22,8 +22,8 @@ describe('ProjectListComponent', () => {
     showError: ReturnType<typeof vi.fn>;
   };
 
-  let dialogMock: {
-    open: ReturnType<typeof vi.fn>;
+  let confirmDialogMock: {
+    confirm: ReturnType<typeof vi.fn>;
   };
 
   const mockProjects: Project[] = [
@@ -82,10 +82,8 @@ describe('ProjectListComponent', () => {
       showError: vi.fn(),
     };
 
-    dialogMock = {
-      open: vi.fn().mockReturnValue({
-        afterClosed: () => of(true),
-      }),
+    confirmDialogMock = {
+      confirm: vi.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -94,7 +92,7 @@ describe('ProjectListComponent', () => {
         provideRouter([]),
         { provide: PortfolioService, useValue: portfolioServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
-        { provide: MatDialog, useValue: dialogMock },
+        { provide: ConfirmDialogService, useValue: confirmDialogMock },
       ],
     }).compileComponents();
 
@@ -153,19 +151,17 @@ describe('ProjectListComponent', () => {
   it('should open confirm dialog on onDeleteClick() and delete when confirmed', () => {
     component.onDeleteClick(mockProjects[0] as unknown as Record<string, unknown>);
 
-    expect(dialogMock.open).toHaveBeenCalled();
+    expect(confirmDialogMock.confirm).toHaveBeenCalled();
     expect(portfolioServiceMock.deleteAdminProject).toHaveBeenCalledWith('proj-1');
     expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Project deleted successfully.');
   });
 
   it('should not delete project if confirm dialog is cancelled', () => {
-    dialogMock.open.mockReturnValue({
-      afterClosed: () => of(false),
-    });
+    confirmDialogMock.confirm.mockReturnValue(of(false));
 
     component.onDeleteClick(mockProjects[0] as unknown as Record<string, unknown>);
 
-    expect(dialogMock.open).toHaveBeenCalled();
+    expect(confirmDialogMock.confirm).toHaveBeenCalled();
     expect(portfolioServiceMock.deleteAdminProject).not.toHaveBeenCalled();
   });
 });

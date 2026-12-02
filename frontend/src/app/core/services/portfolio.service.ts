@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, Subject, of, tap } from 'rxjs';
+import { Observable, Subject, finalize, of, shareReplay, tap } from 'rxjs';
 import { ApiService } from './api.service';
 import {
   Profile,
@@ -29,6 +29,7 @@ export class PortfolioService {
    * In-memory cache for public queries with TTL to guarantee instant navigation
    */
   private readonly cache = new Map<string, { data: unknown; expiry: number }>();
+  private readonly inFlight = new Map<string, Observable<unknown>>();
   private readonly CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
 
   private getCachedOrFetch<T>(key: string, fetchFn: () => Observable<T>): Observable<T> {
@@ -37,15 +38,29 @@ export class PortfolioService {
     if (cached && cached.expiry > now) {
       return of(cached.data as T);
     }
-    return fetchFn().pipe(
+
+    const pending = this.inFlight.get(key);
+    if (pending) {
+      return pending as Observable<T>;
+    }
+
+    const request$ = fetchFn().pipe(
       tap((data) => {
         this.cache.set(key, { data, expiry: Date.now() + this.CACHE_TTL_MS });
       }),
+      finalize(() => {
+        this.inFlight.delete(key);
+      }),
+      shareReplay(1),
     );
+
+    this.inFlight.set(key, request$);
+    return request$;
   }
 
   public clearCache(): void {
     this.cache.clear();
+    this.inFlight.clear();
   }
 
   /**
@@ -198,6 +213,12 @@ export class PortfolioService {
     );
   }
 
+  public getSiteStatus(): Observable<ApiResponse<Partial<Settings> & { maintenanceMode: boolean }>> {
+    return this.getCachedOrFetch('settings_status', () =>
+      this.apiService.get<ApiResponse<Partial<Settings> & { maintenanceMode: boolean }>>('/settings/status')
+    );
+  }
+
   /**
    * Submit public contact form message
    */
@@ -225,7 +246,20 @@ export class PortfolioService {
    * Fetch admin dashboard statistics (PRD Section 9.2, API-015)
    */
   public getDashboardStats(): Observable<ApiResponse<DashboardStats>> {
-    return this.apiService.get<ApiResponse<DashboardStats>>('/admin/dashboard/stats');
+    // Deduplicate concurrent requests (dashboard, header, and sidebar all request stats on load)
+    const key = 'admin_dashboard_stats';
+    const pending = this.inFlight.get(key);
+    if (pending) {
+      return pending as Observable<ApiResponse<DashboardStats>>;
+    }
+    const request$ = this.apiService
+      .get<ApiResponse<DashboardStats>>('/admin/dashboard/stats')
+      .pipe(
+        finalize(() => this.inFlight.delete(key)),
+        shareReplay(1),
+      );
+    this.inFlight.set(key, request$);
+    return request$;
   }
 
   /**
@@ -570,9 +604,14 @@ export class PortfolioService {
       .pipe(tap(() => this.notifyMutation('social-link', id)));
   }
 
-  public reorderAdminSocialLinks(linkIds: string[]): Observable<ApiResponse<SocialLink[]>> {
+  public reorderAdminSocialLinks(
+    linkIdsOrItems: string[] | { id: string; order: number }[],
+  ): Observable<ApiResponse<SocialLink[]>> {
+    const items = linkIdsOrItems.map((entry, idx) =>
+      typeof entry === 'string' ? { id: entry, order: idx } : entry,
+    );
     return this.apiService
-      .patch<ApiResponse<SocialLink[]>>('/admin/social-links/reorder', { linkIds })
+      .patch<ApiResponse<SocialLink[]>>('/admin/social-links/reorder', { items })
       .pipe(tap(() => this.notifyMutation('social-link')));
   }
 

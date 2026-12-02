@@ -1,16 +1,18 @@
 services:
   - type: web
     name: portfolio-backend
-    env: node
+    runtime: node
     rootDir: backend
     plan: free
-    region: oregon
+    region: singapore
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 24.11.0
       - key: PORT
         value: 10000
       - key: DATABASE_URL
@@ -26,6 +28,8 @@ services:
       - key: JWT_REFRESH_EXPIRATION
         value: 7d
       - key: CORS_ORIGIN
+        sync: false
+      - key: SITE_URL
         sync: false
       - key: RATE_LIMIT_WINDOW_MS
         value: 900000
@@ -56,6 +60,8 @@ services:
       - key: EMAIL_USER
         sync: false
       - key: EMAIL_PASS
+        sync: false
+      - key: EMAIL_FROM
         sync: false
       - key: RESEND_API_KEY
         sync: false

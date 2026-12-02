@@ -11,7 +11,6 @@ import { PortfolioService } from '../../../../core/services/portfolio.service';
 import { ThemeService } from '../../../../core/services/theme.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { ThemeToggleComponent } from '../../../../shared/components/theme-toggle/theme-toggle.component';
-import { LanguageSwitcherComponent } from '../../../../shared/components/language-switcher/language-switcher.component';
 import { Message } from '../../../../core/models';
 
 @Component({
@@ -21,7 +20,6 @@ import { Message } from '../../../../core/models';
     CommonModule,
     RouterLink,
     ThemeToggleComponent,
-    LanguageSwitcherComponent,
     AvatarModule,
     ButtonModule,
     MenuModule,
@@ -71,7 +69,7 @@ import { Message } from '../../../../core/models';
         </div>
       </div>
 
-      <!-- Right: Live Site, Language Switcher, Theme, Notifications, Avatar, Logout -->
+      <!-- Right: Live Site, Theme, Notifications, Avatar, Logout -->
       <div class="flex items-center gap-2 sm:gap-3">
         <!-- Live Portfolio Link Button -->
         <a
@@ -84,9 +82,6 @@ import { Message } from '../../../../core/models';
           <i class="pi pi-external-link text-xs"></i>
           <span>{{ isKhmer() ? 'គេហទំព័រផ្ទាល់' : 'Live Site' }}</span>
         </a>
-
-        <!-- EN & KH Language Switcher -->
-        <app-language-switcher class="inline-block"></app-language-switcher>
 
         <!-- Theme Toggle -->
         <app-theme-toggle></app-theme-toggle>

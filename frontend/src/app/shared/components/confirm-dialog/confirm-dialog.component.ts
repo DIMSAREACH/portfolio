@@ -1,10 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  MAT_DIALOG_DATA,
-  MatDialogModule,
-  MatDialogRef,
-} from '@angular/material/dialog';
+import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 
 export interface ConfirmDialogData {
   title: string;
@@ -17,7 +13,7 @@ export interface ConfirmDialogData {
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule],
+  imports: [CommonModule],
   template: `
     <div
       class="p-6 max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800"
@@ -69,10 +65,7 @@ export interface ConfirmDialogData {
         </div>
 
         <div class="flex-1">
-          <h3
-            mat-dialog-title
-            class="!m-0 text-lg font-bold text-slate-900 dark:text-slate-100"
-          >
+          <h3 class="!m-0 text-lg font-bold text-slate-900 dark:text-slate-100">
             {{ data.title }}
           </h3>
           <p
@@ -111,8 +104,17 @@ export interface ConfirmDialogData {
   `,
 })
 export class ConfirmDialogComponent {
-  public readonly dialogRef = inject(MatDialogRef<ConfirmDialogComponent>);
-  public readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
+  public readonly dialogRef = inject(DynamicDialogRef);
+  public readonly config = inject(DynamicDialogConfig<ConfirmDialogData>);
+
+  public get data(): ConfirmDialogData {
+    return (
+      this.config.data ?? {
+        title: 'Confirm Action',
+        message: 'Are you sure you want to proceed?',
+      }
+    );
+  }
 
   public onCancel(): void {
     this.dialogRef.close(false);

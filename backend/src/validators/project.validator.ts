@@ -12,6 +12,21 @@ const sanitizeJsonOrString = (field: string) =>
     return val;
   });
 
+const sanitizeOptionalJsonOrString = (field: string) =>
+  body(field).customSanitizer((val) => {
+    if (val === undefined || val === null || val === '') {
+      return val;
+    }
+    if (typeof val === 'string') {
+      try {
+        return JSON.parse(val);
+      } catch {
+        return { en: val };
+      }
+    }
+    return val;
+  });
+
 const sanitizeArray = (field: string) =>
   body(field).customSanitizer((val) => {
     if (typeof val === 'string') {
@@ -122,6 +137,9 @@ export const createProjectValidator: ValidationChain[] = [
     .isISO8601()
     .withMessage('Completion date must be a valid ISO date'),
 
+  sanitizeOptionalJsonOrString('problem'),
+  sanitizeOptionalJsonOrString('solution'),
+
   body('slug')
     .optional({ checkFalsy: true })
     .trim()
@@ -219,6 +237,9 @@ export const updateProjectValidator: ValidationChain[] = [
     .optional({ checkFalsy: true })
     .isISO8601()
     .withMessage('Completion date must be a valid ISO date'),
+
+  sanitizeOptionalJsonOrString('problem'),
+  sanitizeOptionalJsonOrString('solution'),
 
   body('slug')
     .optional({ checkFalsy: true })

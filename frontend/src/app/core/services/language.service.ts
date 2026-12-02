@@ -1,19 +1,23 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { TranslateService } from '@ngx-translate/core';
 import { BilingualField, BilingualArrayField } from '../models';
 import enTranslations from '../../../assets/i18n/en.json';
 import khTranslations from '../../../assets/i18n/kh.json';
 
 export type SupportedLanguage = 'en' | 'kh';
 
+type TranslationDictionary = Record<string, unknown>;
+
 @Injectable({
   providedIn: 'root',
 })
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
-  private readonly translateService = inject(TranslateService, { optional: true });
   private readonly storageKey = 'portfolio_lang';
+  private readonly translations: Record<SupportedLanguage, TranslationDictionary> = {
+    en: enTranslations as TranslationDictionary,
+    kh: khTranslations as TranslationDictionary,
+  };
 
   /**
    * Signal holding currently active language code ('en' or 'kh')
@@ -26,19 +30,7 @@ export class LanguageService {
   public readonly isKhmer = computed<boolean>(() => this.currentLang() === 'kh');
 
   constructor() {
-    this.setupTranslations();
     this.initializeLanguage();
-  }
-
-  /**
-   * Setup initial translations in ngx-translate
-   */
-  private setupTranslations(): void {
-    if (this.translateService) {
-      this.translateService.setTranslation('en', enTranslations, true);
-      this.translateService.setTranslation('kh', khTranslations, true);
-      this.translateService.setFallbackLang('en');
-    }
   }
 
   /**
@@ -47,9 +39,6 @@ export class LanguageService {
   public setLanguage(lang: SupportedLanguage): void {
     this.currentLang.set(lang);
     this.applyLanguage(lang);
-    if (this.translateService) {
-      this.translateService.use(lang);
-    }
 
     try {
       localStorage.setItem(this.storageKey, lang);
@@ -89,36 +78,51 @@ export class LanguageService {
   }
 
   /**
-   * Initialize language from localStorage or default to English
+   * Always initialize to English (clear any legacy Khmer preference in storage)
    */
   private initializeLanguage(): void {
-    let initialLang: SupportedLanguage = 'en';
-
+    const initialLang: SupportedLanguage = 'en';
     try {
-      const savedLang = localStorage.getItem(this.storageKey) as SupportedLanguage | null;
-      if (savedLang === 'en' || savedLang === 'kh') {
-        initialLang = savedLang;
-      }
+      localStorage.removeItem(this.storageKey);
     } catch {
-      initialLang = 'en';
+      /* ignore */
     }
 
     this.currentLang.set(initialLang);
     this.applyLanguage(initialLang);
-    if (this.translateService) {
-      this.translateService.use(initialLang);
-    }
   }
 
   /**
-   * Helper to translate static string using ngx-translate
+   * Resolve a nested translation key from bundled dictionaries without runtime HTTP loader overhead
    */
   public translate(key: string, params?: Record<string, unknown>): string {
-    if (!this.translateService) {
+    const lang = this.currentLang();
+    const resolved =
+      this.lookupKey(this.translations[lang], key) ??
+      this.lookupKey(this.translations.en, key);
+
+    if (typeof resolved !== 'string') {
       return key;
     }
-    const val = this.translateService.instant(key, params);
-    return val !== undefined ? val : key;
+
+    if (!params) {
+      return resolved;
+    }
+
+    return resolved.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, token: string) =>
+      params[token] !== undefined ? String(params[token]) : match,
+    );
+  }
+
+  private lookupKey(dict: TranslationDictionary, key: string): unknown {
+    let current: unknown = dict;
+    for (const part of key.split('.')) {
+      if (current === null || typeof current !== 'object') {
+        return undefined;
+      }
+      current = (current as Record<string, unknown>)[part];
+    }
+    return current;
   }
 
   /**

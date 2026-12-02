@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../core/services/language.service';
 import { TranslatePipe } from './index';
 
@@ -22,13 +21,7 @@ describe('TranslatePipe', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TestHostComponent],
-      providers: [
-        LanguageService,
-        provideTranslateService({
-          fallbackLang: 'en',
-          lang: 'en',
-        }),
-      ],
+      providers: [LanguageService],
     }).compileComponents();
 
     languageService = TestBed.inject(LanguageService);

@@ -3,14 +3,19 @@ import config from './config/environment';
 import app from './app';
 import logger from './utils/logger';
 import { connectDatabase, disconnectDatabase } from './config/database';
+import { markShuttingDown, resetHealthState } from './utils/healthState';
 
 let server: Server | undefined;
+let shutdownInProgress = false;
 
 /**
  * Connect to database and start the HTTP server.
  */
 export const startServer = async (): Promise<Server> => {
   try {
+    resetHealthState();
+    shutdownInProgress = false;
+
     // 1. Connect to MongoDB database
     await connectDatabase();
 
@@ -20,13 +25,10 @@ export const startServer = async (): Promise<Server> => {
         `Server running in ${config.NODE_ENV} mode on port ${config.PORT}`,
       );
 
-      // In production, keep Render free tier awake by pinging health endpoint every 10 mins
-      if (config.NODE_ENV === 'production') {
+      // In Render deployments only, keep free tier awake when RENDER_EXTERNAL_URL is explicitly configured
+      if (config.NODE_ENV === 'production' && process.env.RENDER_EXTERNAL_URL) {
         const pingInterval = 10 * 60 * 1000;
-        const externalUrl =
-          process.env.RENDER_EXTERNAL_URL ||
-          'https://portfolio-backend-caz1.onrender.com';
-        const healthUrl = `${externalUrl}/api/v1/health`;
+        const healthUrl = `${process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '')}/api/v1/health`;
 
         setInterval(async () => {
           try {
@@ -39,6 +41,11 @@ export const startServer = async (): Promise<Server> => {
       }
     });
 
+    // Align HTTP keep-alive & header timeouts with reverse proxies (Nginx/Cloudflare)
+    server.keepAliveTimeout = 65000;
+    server.headersTimeout = 66000;
+    server.requestTimeout = 30000;
+
     return server;
   } catch (error) {
     logger.error('Server startup failed:', error);
@@ -50,29 +57,56 @@ export const startServer = async (): Promise<Server> => {
  * Gracefully shut down the server and database connections.
  */
 export const handleGracefulShutdown = async (signal: string): Promise<void> => {
+  if (shutdownInProgress) {
+    return;
+  }
+  shutdownInProgress = true;
+  markShuttingDown();
   logger.info(`${signal} received: closing HTTP server and database connections`);
 
-  if (server) {
-    server.close(async () => {
-      logger.info('HTTP server closed');
-      await disconnectDatabase();
-      process.exit(0);
-    });
-
+  const activeServer = server;
+  if (activeServer) {
     // Fallback force shutdown if connections fail to close within 10s
-    setTimeout(() => {
+    const forceTimer = setTimeout(() => {
       logger.error('Forced shutdown due to timeout');
       process.exit(1);
-    }, 10000).unref();
+    }, 10000);
+    forceTimer.unref();
+
+    activeServer.close(async (closeErr) => {
+      clearTimeout(forceTimer);
+      if (closeErr) {
+        logger.error('Error closing HTTP server:', closeErr);
+      } else {
+        logger.info('HTTP server closed');
+      }
+
+      try {
+        await disconnectDatabase();
+        process.exit(closeErr ? 1 : 0);
+      } catch (dbErr) {
+        logger.error('Error disconnecting database during shutdown:', dbErr);
+        process.exit(1);
+      }
+    });
   } else {
-    await disconnectDatabase();
-    process.exit(0);
+    try {
+      await disconnectDatabase();
+      process.exit(0);
+    } catch (dbErr) {
+      logger.error('Error disconnecting database during shutdown:', dbErr);
+      process.exit(1);
+    }
   }
 };
 
 // Process termination signal handlers
-process.on('SIGINT', () => handleGracefulShutdown('SIGINT'));
-process.on('SIGTERM', () => handleGracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => {
+  void handleGracefulShutdown('SIGINT');
+});
+process.on('SIGTERM', () => {
+  void handleGracefulShutdown('SIGTERM');
+});
 
 // Unhandled error handlers
 process.on('unhandledRejection', (reason: unknown) => {

@@ -4,6 +4,29 @@
   "outputDirectory": "dist/frontend/browser",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://portfolio-backend.onrender.com/api/:path*"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://portfolio-backend.onrender.com/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "https://portfolio-backend.onrender.com/robots.txt"
+    },
+    {
+      "source": "/projects/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Twitterbot|LinkedInBot|TelegramBot|WhatsApp|Slackbot|Discordbot|Pinterest|Embedly|Iframely|vkShare).*"
+        }
+      ],
+      "destination": "https://portfolio-backend.onrender.com/api/v1/seo/projects/:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }

@@ -14,7 +14,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
           cache-dependency-path: |
             backend/package-lock.json
@@ -24,6 +24,7 @@ jobs:
         run: |
           cd backend
           npm ci
+          npm audit --omit=dev --audit-level=high
           npm run lint
           npm test
           npm run build
@@ -32,8 +33,9 @@ jobs:
         run: |
           cd frontend
           npm ci
+          npm audit --omit=dev --audit-level=high
           npm run lint
-          npm test
+          npx ng test --watch=false
           npm run build
 
   deploy-backend:

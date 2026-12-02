@@ -43,20 +43,30 @@ describe('Rate Limiter Middleware', () => {
     });
   });
 
-  it('should enforce loginLimiter with max 5 requests', async () => {
+  it('should enforce loginLimiter on failed attempts and skip successful logins', async () => {
     const testApp = express();
-    testApp.post('/login', loginLimiter, (_req: Request, res: Response) => {
+    testApp.post('/login', loginLimiter, (req: Request, res: Response) => {
+      if (req.headers['x-fail'] === '1') {
+        res.status(401).json({ success: false });
+        return;
+      }
       res.status(200).json({ success: true });
     });
 
-    // Make 5 successful requests
-    for (let i = 0; i < 5; i++) {
+    // Successful logins are skipped by skipSuccessfulRequests and do not trigger 429
+    for (let i = 0; i < 6; i++) {
       const res = await request(testApp).post('/login');
       expect(res.status).toBe(200);
     }
 
-    // 6th request must be rate limited
-    const resBlocked = await request(testApp).post('/login');
+    // 20 failed login attempts are allowed before lockout
+    for (let i = 0; i < 20; i++) {
+      const res = await request(testApp).post('/login').set('x-fail', '1');
+      expect(res.status).toBe(401);
+    }
+
+    // 21st failed login attempt must be rate limited
+    const resBlocked = await request(testApp).post('/login').set('x-fail', '1');
     expect(resBlocked.status).toBe(429);
     expect(resBlocked.body).toEqual({
       success: false,

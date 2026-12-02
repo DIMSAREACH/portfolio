@@ -13,6 +13,7 @@ import {
   ProjectCardComponent,
   EmptyStateComponent,
   LocalizePipe,
+  Tilt3dDirective,
 } from '../../../shared';
 
 @Component({
@@ -25,6 +26,7 @@ import {
     ProjectCardComponent,
     EmptyStateComponent,
     LocalizePipe,
+    Tilt3dDirective,
   ],
   template: `
     <div class="relative py-10 md:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
@@ -167,7 +169,7 @@ import {
             class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2"
           >
             <!-- Item 1: Category -->
-            <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm">
+            <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm">
               <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                 {{ isKhmer() ? 'វិស័យ / ប្រភេទ' : 'Discipline' }}
               </div>
@@ -180,7 +182,7 @@ import {
             </div>
 
             <!-- Item 2: Timeline -->
-            <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm">
+            <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm">
               <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 {{ isKhmer() ? 'កាលបរិច្ឆេទ' : 'Timeline' }}
               </div>
@@ -193,7 +195,7 @@ import {
             </div>
 
             <!-- Item 3: Core Stack -->
-            <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm">
+            <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm">
               <div class="text-xs font-semibold text-purple-600 dark:text-purple-400">
                 {{ isKhmer() ? 'បច្ចេកវិទ្យាគោល' : 'Ecosystem' }}
               </div>
@@ -206,7 +208,7 @@ import {
             </div>
 
             <!-- Item 4: Status / Impact -->
-            <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm">
+            <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm">
               <div class="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                 <span>{{ isKhmer() ? 'ស្ថានភាពគម្រោង' : 'Project Status' }}</span>
@@ -237,6 +239,7 @@ import {
               (error)="onImageError()"
               class="w-full h-full object-cover object-center"
               loading="eager"
+              fetchpriority="high"
               decoding="async"
             />
             <!-- Subtle top floating badge overlay -->
@@ -245,16 +248,26 @@ import {
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>{{ categoryName() }} • {{ isKhmer() ? 'ស្ថាបត្យកម្មប្រព័ន្ធ' : 'System Architecture' }}</span>
               </span>
-              @if (project()?.liveUrl) {
-                <a
-                  [href]="project()?.liveUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="pointer-events-auto backdrop-blur-md bg-white/90 dark:bg-slate-900/90 hover:bg-white text-slate-900 dark:text-white text-xs font-bold px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700 shadow-sm transition-all"
+              <div class="flex items-center gap-2 pointer-events-auto">
+                <button
+                  type="button"
+                  (click)="openLightbox(project()!.mainImage!)"
+                  class="backdrop-blur-md bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/20 shadow-sm transition-all cursor-pointer"
+                  aria-label="Zoom project cover image"
                 >
-                  {{ isKhmer() ? 'បើកកម្មវិធី ↗' : 'Launch App ↗' }}
-                </a>
-              }
+                  Zoom ⤢
+                </button>
+                @if (project()?.liveUrl) {
+                  <a
+                    [href]="project()?.liveUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 hover:bg-white text-slate-900 dark:text-white text-xs font-bold px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700 shadow-sm transition-all"
+                  >
+                    {{ isKhmer() ? 'បើកកម្មវិធី ↗' : 'Launch App ↗' }}
+                  </a>
+                }
+              </div>
             </div>
           } @else {
             <!-- Polished Decorative Fallback Showcase Banner -->
@@ -300,12 +313,13 @@ import {
             <!-- Problem Statement Section -->
             @if (project()?.problem) {
               <section
+                id="section-problem"
                 pAnimateOnScroll
                 [once]="true"
                 [threshold]="0.08"
                 enterClass="animate-enter fade-in-0 slide-in-from-b-8 animate-duration-700"
                 leaveClass="animate-leave fade-out-0"
-                class="space-y-4 p-7 sm:p-8 rounded-3xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900/40 shadow-2xs"
+                class="scroll-mt-24 space-y-4 p-7 sm:p-8 rounded-3xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900/40 shadow-2xs"
               >
                 <div class="flex items-center gap-3 text-rose-700 dark:text-rose-400">
                   <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/60 flex items-center justify-center shrink-0">
@@ -331,12 +345,13 @@ import {
             <!-- Solution Section -->
             @if (project()?.solution) {
               <section
+                id="section-solution"
                 pAnimateOnScroll
                 [once]="true"
                 [threshold]="0.08"
                 enterClass="animate-enter fade-in-0 slide-in-from-b-8 animate-duration-700"
                 leaveClass="animate-leave fade-out-0"
-                class="space-y-4 p-7 sm:p-8 rounded-3xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 shadow-2xs"
+                class="scroll-mt-24 space-y-4 p-7 sm:p-8 rounded-3xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 shadow-2xs"
               >
                 <div class="flex items-center gap-3 text-emerald-700 dark:text-emerald-400">
                   <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 flex items-center justify-center shrink-0">
@@ -362,12 +377,13 @@ import {
             <!-- Full Description / Deep Dive -->
             @if (project()?.fullDescription) {
               <section
+                id="section-overview"
                 pAnimateOnScroll
                 [once]="true"
                 [threshold]="0.08"
                 enterClass="animate-enter fade-in-0 slide-in-from-b-8 animate-duration-700"
                 leaveClass="animate-leave fade-out-0"
-                class="space-y-4 p-7 sm:p-8 rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm"
+                class="scroll-mt-24 space-y-4 p-7 sm:p-8 rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm"
               >
                 <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                   {{ isKhmer() ? 'ព័ត៌មានលម្អិតអំពីស្ថាបត្យកម្មប្រព័ន្ធ' : 'System Overview & Architecture' }}
@@ -383,12 +399,13 @@ import {
             <!-- Key Features List -->
             @if (featuresList().length > 0) {
               <section
+                id="section-features"
                 pAnimateOnScroll
                 [once]="true"
                 [threshold]="0.08"
                 enterClass="animate-enter fade-in-0 slide-in-from-b-8 animate-duration-700"
                 leaveClass="animate-leave fade-out-0"
-                class="space-y-4 p-7 sm:p-8 rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm"
+                class="scroll-mt-24 space-y-4 p-7 sm:p-8 rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm"
               >
                 <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                   {{ isKhmer() ? 'មុខងារសំខាន់ៗ (Key Features)' : 'Key Features & Capabilities' }}
@@ -410,22 +427,34 @@ import {
             <!-- Screenshots Gallery -->
             @if (project()?.screenshots && project()!.screenshots.length > 0) {
               <section
+                id="section-gallery"
                 pAnimateOnScroll
                 [once]="true"
                 [threshold]="0.08"
                 enterClass="animate-enter fade-in-0 slide-in-from-b-8 animate-duration-700"
                 leaveClass="animate-leave fade-out-0"
-                class="space-y-4 p-7 sm:p-8 rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm"
+                class="scroll-mt-24 space-y-4 p-7 sm:p-8 rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm"
               >
-                <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                  {{ isKhmer() ? 'រូបភាពគម្រោង (Screenshots Gallery)' : 'Screenshots & UI Showcase' }}
-                </h2>
+                <div class="flex items-center justify-between">
+                  <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                    {{ isKhmer() ? 'រូបភាពគម្រោង (Screenshots Gallery)' : 'Screenshots & UI Showcase' }}
+                  </h2>
+                  <span class="text-xs text-slate-400">Click image to enlarge</span>
+                </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   @for (shot of project()!.screenshots; track shot) {
-                    <div class="relative h-56 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 shadow-sm hover:scale-[1.02] transition-transform">
+                    <button
+                      type="button"
+                      (click)="openLightbox(shot)"
+                      class="group relative h-56 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 shadow-sm hover:scale-[1.02] transition-transform cursor-zoom-in text-left"
+                      [attr.aria-label]="'Open screenshot ' + ($index + 1) + ' in lightbox'"
+                    >
                       <img [src]="shot" alt="Screenshot" class="w-full h-full object-cover object-top" loading="lazy" decoding="async" />
-                    </div>
+                      <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                        Expand ⤢
+                      </span>
+                    </button>
                   }
                 </div>
               </section>
@@ -434,12 +463,13 @@ import {
             <!-- Challenges & Lessons Learned -->
             @if (project()?.challenges || project()?.lessonsLearned) {
               <section
+                id="section-takeaways"
                 pAnimateOnScroll
                 [once]="true"
                 [threshold]="0.08"
                 enterClass="animate-enter fade-in-0 slide-in-from-b-8 animate-duration-700"
                 leaveClass="animate-leave fade-out-0"
-                class="grid grid-cols-1 sm:grid-cols-2 gap-6"
+                class="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 gap-6"
               >
                 @if (project()?.challenges) {
                   <div class="p-6 rounded-3xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 space-y-3 shadow-2xs">
@@ -470,8 +500,29 @@ import {
             }
           </div>
 
-          <!-- Right Column Sticky Sidebar: Specs & Stack (4 cols) -->
+          <!-- Right Column Sticky Sidebar: Specs, TOC & Stack (4 cols) -->
           <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+            @if (tableOfContents().length > 1) {
+              <nav
+                aria-label="Case study sections"
+                class="p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 shadow-sm backdrop-blur-md space-y-2.5"
+              >
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Case Study Contents
+                </div>
+                <div class="flex flex-wrap lg:flex-col gap-1.5">
+                  @for (item of tableOfContents(); track item.id) {
+                    <button
+                      type="button"
+                      (click)="scrollToSection(item.id)"
+                      class="text-left px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer"
+                    >
+                      {{ item.label }}
+                    </button>
+                  }
+                </div>
+              </nav>
+            }
             <div class="p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 shadow-sm backdrop-blur-md space-y-6">
               <h3 class="text-base font-extrabold text-slate-900 dark:text-white pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <span>{{ isKhmer() ? 'ព័ត៌មានសង្ខេបគម្រោង' : 'Project Specifications' }}</span>
@@ -609,6 +660,63 @@ import {
           </section>
         }
       }
+
+      <!-- Screenshot Lightbox Modal -->
+      @if (lightboxIndex() !== null && activeLightboxImage()) {
+        <div
+          class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4 animate-fadeIn"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Project screenshot preview"
+        >
+          <button
+            type="button"
+            (click)="closeLightbox()"
+            class="absolute inset-0 w-full h-full cursor-default"
+            aria-label="Close lightbox backdrop"
+          ></button>
+          <div class="relative z-10 max-w-5xl w-full flex flex-col items-center gap-3">
+            <div class="w-full flex items-center justify-between text-white text-xs font-semibold px-1">
+              <span>{{ (lightboxIndex() ?? 0) + 1 }} / {{ galleryImages().length }}</span>
+              <button
+                type="button"
+                (click)="closeLightbox()"
+                class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                aria-label="Close lightbox"
+              >
+                Close (Esc)
+              </button>
+            </div>
+            <div class="relative w-full flex items-center justify-center">
+              @if (galleryImages().length > 1) {
+                <button
+                  type="button"
+                  (click)="stepLightbox(-1)"
+                  class="absolute left-2 sm:left-4 z-10 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-white/20 flex items-center justify-center cursor-pointer"
+                  aria-label="Previous image"
+                >
+                  &larr;
+                </button>
+              }
+              <img
+                [src]="activeLightboxImage()!"
+                alt="Expanded project preview"
+                class="max-h-[80vh] w-auto max-w-full rounded-2xl border border-white/15 shadow-2xl object-contain"
+              />
+              @if (galleryImages().length > 1) {
+                <button
+                  type="button"
+                  (click)="stepLightbox(1)"
+                  class="absolute right-2 sm:right-4 z-10 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-white/20 flex items-center justify-center cursor-pointer"
+                  aria-label="Next image"
+                >
+                  &rarr;
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
     </div>
   `,
 })
@@ -625,8 +733,46 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   public readonly error = signal<string | null>(null);
   public readonly imageError = signal<boolean>(false);
   public readonly currentSlug = signal<string | null>(null);
+  public readonly lightboxIndex = signal<number | null>(null);
 
   public readonly isKhmer = computed(() => this.languageService.currentLang() === 'kh');
+
+  public readonly galleryImages = computed<string[]>(() => {
+    const p = this.project();
+    if (!p) return [];
+    const list: string[] = [];
+    if (p.mainImage && !this.imageError()) {
+      list.push(p.mainImage);
+    }
+    for (const shot of p.screenshots || []) {
+      if (shot && !list.includes(shot)) {
+        list.push(shot);
+      }
+    }
+    return list;
+  });
+
+  public readonly activeLightboxImage = computed<string | null>(() => {
+    const idx = this.lightboxIndex();
+    const images = this.galleryImages();
+    if (idx === null || idx < 0 || idx >= images.length) {
+      return null;
+    }
+    return images[idx];
+  });
+
+  public readonly tableOfContents = computed<{ id: string; label: string }[]>(() => {
+    const p = this.project();
+    if (!p) return [];
+    const sections: { id: string; label: string }[] = [];
+    if (p.problem) sections.push({ id: 'section-problem', label: 'The Challenge' });
+    if (p.solution) sections.push({ id: 'section-solution', label: 'Engineering Solution' });
+    if (p.fullDescription) sections.push({ id: 'section-overview', label: 'System Overview' });
+    if (this.featuresList().length > 0) sections.push({ id: 'section-features', label: 'Key Features' });
+    if (p.screenshots && p.screenshots.length > 0) sections.push({ id: 'section-gallery', label: 'Screenshots' });
+    if (p.challenges || p.lessonsLearned) sections.push({ id: 'section-takeaways', label: 'Challenges & Takeaways' });
+    return sections;
+  });
 
   public readonly categoryName = computed<string>(() => {
     const p = this.project();
@@ -685,6 +831,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
 
   public ngOnDestroy(): void {
     this.syncSub?.unsubscribe();
+    this.seoService.removeStructuredData('seo-project-schema');
   }
 
   public loadProjectDetails(slug: string): void {
@@ -699,13 +846,55 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
           this.project.set(current);
           this.loadRelatedProjects(current);
 
+          const projectTitle = current.title?.en || current.title?.kh;
+          const projectDescription =
+            current.shortDescription?.en || current.shortDescription?.kh;
+          const canonicalUrl = this.seoService.resolveAbsoluteUrl(
+            `/projects/${current.slug}`,
+          );
+          const resolvedImage = current.mainImage
+            ? this.seoService.resolveAbsoluteUrl(current.mainImage)
+            : undefined;
+          const publishedTime = current.createdAt
+            ? new Date(current.createdAt).toISOString()
+            : undefined;
+
           this.seoService.updateMetaTags({
-            title: current.title?.en || current.title?.kh,
-            description: current.shortDescription?.en || current.shortDescription?.kh,
-            image: current.mainImage,
-            type: 'website',
+            title: projectTitle,
+            description: projectDescription,
+            image: resolvedImage,
+            url: canonicalUrl,
+            type: 'article',
             keywords: current.technologies?.join(', '),
+            publishedTime,
           });
+
+          this.seoService.setStructuredData(
+            {
+              '@context': 'https://schema.org',
+              '@type': 'SoftwareApplication',
+              name: projectTitle,
+              description: projectDescription,
+              url: canonicalUrl,
+              ...(resolvedImage ? { image: resolvedImage } : {}),
+              applicationCategory: 'DeveloperApplication',
+              operatingSystem: 'Web',
+              author: {
+                '@type': 'Person',
+                name: 'Dim Sareach',
+              },
+              ...(current.technologies?.length
+                ? { keywords: current.technologies.join(', ') }
+                : {}),
+              ...(current.githubUrl ? { codeRepository: current.githubUrl } : {}),
+              ...(current.liveUrl ? { sameAs: current.liveUrl } : {}),
+              ...(publishedTime ? { datePublished: publishedTime } : {}),
+              ...(current.updatedAt
+                ? { dateModified: new Date(current.updatedAt).toISOString() }
+                : {}),
+            },
+            'seo-project-schema',
+          );
         } else {
           this.error.set('Project details could not be found.');
         }
@@ -746,10 +935,71 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     if (!rawText) return '';
     const text = Array.isArray(rawText) ? rawText.join('\n\n') : rawText;
     try {
-      return marked.parse(text) as string;
+      const parsed = marked.parse(text) as string;
+      return parsed
+        .replace(
+          /<pre(\b[^>]*)>/g,
+          '<div class="relative group/code my-4"><button type="button" class="code-copy-btn absolute top-2.5 right-2.5 z-10 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-indigo-600 text-slate-200 hover:text-white text-[11px] font-semibold border border-slate-700 transition-colors cursor-pointer">Copy</button><pre$1>',
+        )
+        .replace(/<\/pre>/g, '</pre></div>');
     } catch {
       return text;
     }
+  }
+
+  public scrollToSection(sectionId: string): void {
+    const el = typeof document !== 'undefined' ? document.getElementById(sectionId) : null;
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  public openLightbox(imageUrl: string): void {
+    const idx = this.galleryImages().indexOf(imageUrl);
+    if (idx !== -1) {
+      this.lightboxIndex.set(idx);
+    }
+  }
+
+  public closeLightbox(): void {
+    this.lightboxIndex.set(null);
+  }
+
+  public stepLightbox(delta: number): void {
+    const idx = this.lightboxIndex();
+    const total = this.galleryImages().length;
+    if (idx === null || total <= 1) return;
+    this.lightboxIndex.set((idx + delta + total) % total);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  public onKeyDown(event: KeyboardEvent): void {
+    if (this.lightboxIndex() === null) return;
+    if (event.key === 'Escape') {
+      this.closeLightbox();
+    } else if (event.key === 'ArrowLeft') {
+      this.stepLightbox(-1);
+    } else if (event.key === 'ArrowRight') {
+      this.stepLightbox(1);
+    }
+  }
+
+  @HostListener('click', ['$event'])
+  public onMarkdownClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    const button = target?.closest('button.code-copy-btn') as HTMLButtonElement | null;
+    if (!button) return;
+
+    const codeText = button.parentElement?.querySelector('pre')?.textContent || '';
+    if (!codeText) return;
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(codeText);
+    }
+    button.textContent = 'Copied!';
+    setTimeout(() => {
+      button.textContent = 'Copy';
+    }, 1800);
   }
 
   public formatDate(date?: string | Date): string {

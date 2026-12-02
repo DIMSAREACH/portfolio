@@ -188,11 +188,8 @@ export const ADMIN_ROUTES: Routes = [
       },
       {
         path: 'media',
-        loadComponent: () =>
-          import('./media/media-list.component').then(
-            (m) => m.MediaListComponent,
-          ),
-        title: 'Media Library | Admin CMS',
+        redirectTo: 'dashboard',
+        pathMatch: 'full',
       },
       {
         path: 'cv',

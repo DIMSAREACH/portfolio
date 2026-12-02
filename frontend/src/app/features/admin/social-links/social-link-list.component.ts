@@ -1,13 +1,12 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { SocialLink, SocialPlatform } from '../../../core/models';
 import { CascadeSelectModule } from 'primeng/cascadeselect';
-import { ConfirmDialogComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-social-link-list',
@@ -330,7 +329,7 @@ import { ConfirmDialogComponent } from '../../../shared';
 export class SocialLinkListComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly notificationService = inject(NotificationService);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly fb = inject(FormBuilder);
   private syncSub?: Subscription;
 
@@ -570,17 +569,15 @@ export class SocialLinkListComponent implements OnInit, OnDestroy {
       ? String((rawId as { $oid: unknown }).$oid)
       : String(rawId || '');
 
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
+    this.confirmDialog
+      .confirm({
         title: 'Delete Social Link',
         message: `Are you sure you want to remove link to "${link.label}" (${link.url})?`,
         confirmText: 'Yes, Delete',
         cancelText: 'Cancel',
         isDestructive: true,
-      },
-    });
-
-    dialogRef?.afterClosed()?.subscribe((confirmed: boolean) => {
+      })
+      .subscribe((confirmed: boolean) => {
       if (confirmed && linkId) {
         this.portfolioService.deleteAdminSocialLink(linkId).subscribe({
           next: () => {

@@ -1,13 +1,16 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 import { forkJoin, of, catchError, Subscription } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { Profile, Education, Settings } from '../../../core/models';
 import {
   SkeletonLoaderComponent,
   LocalizePipe,
+  Tilt3dDirective,
+  HeroScene3dComponent,
 } from '../../../shared';
 
 // PrimeNG UI Modules
@@ -24,6 +27,8 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
     LocalizePipe,
     TagModule,
     AnimateOnScrollModule,
+    Tilt3dDirective,
+    HeroScene3dComponent,
   ],
   template: `
     <div class="py-12 md:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
@@ -91,7 +96,7 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
             leaveClass="animate-leave fade-out-0"
             class="lg:col-span-5 lg:sticky lg:top-24 space-y-6"
           >
-            <div class="card-interactive p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 shadow-xl space-y-6 backdrop-blur-md">
+            <div appTilt3d [tiltMaxAngle]="3.5" [tiltScale]="1.006" class="card-interactive p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 shadow-xl space-y-6 backdrop-blur-md">
               <!-- Portrait Image Container -->
               <div class="relative w-full aspect-[4/5] sm:h-84 rounded-2xl overflow-hidden border border-slate-200/60 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 shadow-md group">
                 @if (profile()?.aboutImage || profile()?.profileImage) {
@@ -321,6 +326,9 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
 
             <!-- Section 4: Collaboration Banner with Zoom Scroll Animation -->
             <section
+              appTilt3d
+              [tiltMaxAngle]="2"
+              [tiltScale]="1.004"
               pAnimateOnScroll
               [once]="true"
               [threshold]="0.08"
@@ -328,6 +336,11 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
               leaveClass="animate-leave fade-out-0"
               class="card-interactive relative p-7 sm:p-9 rounded-3xl overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 text-white shadow-xl border border-indigo-500/20 group"
             >
+              @defer (on viewport) {
+                <app-hero-scene-3d mode="ambient" [intensity]="0.7"></app-hero-scene-3d>
+              } @placeholder {
+                <div class="absolute inset-0 pointer-events-none"></div>
+              }
               <div class="relative z-10 space-y-4 max-w-xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-indigo-200">
                   <i class="pi pi-sparkles"></i>
@@ -365,6 +378,8 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
 export class AboutComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly languageService = inject(LanguageService);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly notificationService = inject(NotificationService, { optional: true });
   private syncSub?: Subscription;
 
   public readonly isKhmer = this.languageService.isKhmer;
@@ -397,6 +412,13 @@ export class AboutComponent implements OnInit, OnDestroy {
 
   public ngOnInit(): void {
     this.loadData();
+    if (this.route?.snapshot?.queryParamMap?.get('cv_unavailable') === 'true') {
+      this.notificationService?.showWarning(
+        this.isKhmer()
+          ? 'ឯកសារ CV មិនទាន់អាចទាញយកបាននៅឡើយទេ។'
+          : 'CV file is not currently available for download.',
+      );
+    }
     this.syncSub = this.portfolioService?.dataMutated$?.subscribe((mutation) => {
       if (
         !mutation.type ||

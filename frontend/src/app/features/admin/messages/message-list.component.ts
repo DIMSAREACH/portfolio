@@ -1,13 +1,12 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { Message } from '../../../core/models';
-import { ConfirmDialogComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-message-list',
@@ -141,14 +140,28 @@ import { ConfirmDialogComponent } from '../../../shared';
                   >
                     <!-- Read/Unread Status Indicator -->
                     <td class="px-6 py-4 whitespace-nowrap">
-                      @if (!msg.isRead) {
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                          <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                          Unread
-                        </span>
-                      } @else {
-                        <span class="text-slate-400 text-xs font-medium">Read</span>
-                      }
+                      <div class="flex flex-col items-start gap-1">
+                        @if (!msg.isRead) {
+                          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                            Unread
+                          </span>
+                        } @else {
+                          <span class="text-slate-400 text-xs font-medium">Read</span>
+                        }
+                        @if (msg.emailDeliveryStatus === 'failed') {
+                          <span
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800"
+                            [title]="msg.emailDeliveryError || 'Email alert delivery failed'"
+                          >
+                            Alert Failed
+                          </span>
+                        } @else if (msg.emailDeliveryStatus === 'sent') {
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/60">
+                            Alert Sent
+                          </span>
+                        }
+                      </div>
                     </td>
 
                     <!-- Sender Name & Email -->
@@ -281,6 +294,34 @@ import { ConfirmDialogComponent } from '../../../shared';
               </div>
             </div>
 
+            @if (selectedMessage()?.emailDeliveryStatus; as deliveryStatus) {
+              <div
+                class="p-3 rounded-xl border text-xs flex items-start justify-between gap-2"
+                [class.bg-rose-50]="deliveryStatus === 'failed'"
+                [class.dark:bg-rose-950/30]="deliveryStatus === 'failed'"
+                [class.border-rose-200]="deliveryStatus === 'failed'"
+                [class.dark:border-rose-900/50]="deliveryStatus === 'failed'"
+                [class.text-rose-700]="deliveryStatus === 'failed'"
+                [class.dark:text-rose-300]="deliveryStatus === 'failed'"
+                [class.bg-slate-50]="deliveryStatus !== 'failed'"
+                [class.dark:bg-slate-800/40]="deliveryStatus !== 'failed'"
+                [class.border-slate-200]="deliveryStatus !== 'failed'"
+                [class.dark:border-slate-700]="deliveryStatus !== 'failed'"
+                [class.text-slate-600]="deliveryStatus !== 'failed'"
+                [class.dark:text-slate-300]="deliveryStatus !== 'failed'"
+              >
+                <div>
+                  <span class="font-bold">Email Notification Status:</span>
+                  <span class="ml-1 capitalize">{{ deliveryStatus }}</span>
+                  @if (selectedMessage()?.emailDeliveryError) {
+                    <p class="mt-1 font-mono text-[11px] opacity-90 break-all">
+                      {{ selectedMessage()?.emailDeliveryError }}
+                    </p>
+                  }
+                </div>
+              </div>
+            }
+
             <!-- Action buttons in modal -->
             <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
               <a
@@ -310,7 +351,7 @@ import { ConfirmDialogComponent } from '../../../shared';
 export class MessageListComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly notificationService = inject(NotificationService);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   public readonly languageService = inject(LanguageService, { optional: true });
   public readonly isKhmer = computed(() => this.languageService?.isKhmer() ?? false);
   private syncSub?: Subscription;
@@ -419,17 +460,15 @@ export class MessageListComponent implements OnInit, OnDestroy {
   }
 
   public onDelete(msg: Message): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
+    this.confirmDialog
+      .confirm({
         title: 'Delete Message',
         message: `Are you sure you want to permanently delete inquiry from "${msg.name}"?`,
         confirmText: 'Yes, Delete',
         cancelText: 'Cancel',
         isDestructive: true,
-      },
-    });
-
-    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      })
+      .subscribe((confirmed: boolean) => {
       if (confirmed) {
         this.portfolioService.deleteAdminMessage(msg._id).subscribe({
           next: () => {

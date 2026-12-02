@@ -54,6 +54,19 @@ describe('DashboardService', () => {
       };
       jest.spyOn(Message, 'find').mockReturnValue(mockMessageQuery as any);
 
+      jest.spyOn(Project, 'aggregate').mockResolvedValue([{ totalViews: 320 }] as any);
+      const mockTopProjectsQuery = {
+        select: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockImplementation(() =>
+          Promise.resolve([
+            { _id: 'p1', title: { en: 'CamTraffic', kh: 'CamTraffic' }, slug: 'camtraffic', viewCount: 200, status: 'published' },
+          ]),
+        ),
+      };
+      jest.spyOn(Project, 'find').mockReturnValue(mockTopProjectsQuery as any);
+
       const stats = await dashboardService.getStats();
 
       expect(stats.totalProjects).toBe(10);
@@ -64,6 +77,8 @@ describe('DashboardService', () => {
       expect(stats.totalSkills).toBe(20);
       expect(stats.totalExperiences).toBe(4);
       expect(stats.cvDownloads).toBe(42);
+      expect(stats.totalProjectViews).toBe(320);
+      expect(stats.topProjects).toHaveLength(1);
       expect(stats.recentMessages).toHaveLength(1);
     });
 
@@ -84,9 +99,19 @@ describe('DashboardService', () => {
       };
       jest.spyOn(Message, 'find').mockReturnValue(mockMessageQuery as any);
 
+      jest.spyOn(Project, 'aggregate').mockResolvedValue([] as any);
+      const mockTopProjectsQuery = {
+        select: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockImplementation(() => Promise.resolve([])),
+      };
+      jest.spyOn(Project, 'find').mockReturnValue(mockTopProjectsQuery as any);
+
       const stats = await dashboardService.getStats();
 
       expect(stats.cvDownloads).toBe(0);
+      expect(stats.totalProjectViews).toBe(0);
     });
   });
 });

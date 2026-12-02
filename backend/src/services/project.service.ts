@@ -6,8 +6,10 @@ import { NotFoundError, ValidationError } from '../utils/AppError';
 import { getPaginationParams, buildPaginationMetadata } from '../utils/pagination';
 import { PaginatedData } from '../utils/apiResponse';
 import slugify from '../utils/slugify';
-import logger from '../utils/logger';
 import { escapeRegex } from '../utils/sanitize';
+import { extractPublicId, deleteAssetByUrl } from '../utils/storageCleanup';
+
+export { extractPublicId };
 
 export interface ProjectListQuery {
   page?: string | number;
@@ -48,27 +50,6 @@ export type UpdateProjectDto = Partial<CreateProjectDto>;
 export interface UploadedProjectFiles {
   mainImage?: Express.Multer.File[];
   screenshots?: Express.Multer.File[];
-}
-
-export function extractPublicId(url: string): string | null {
-  if (!url || !url.includes('cloudinary.com')) return null;
-  const parts = url.split('/upload/');
-  if (parts.length < 2) return null;
-  const afterUpload = parts[1];
-  const withoutVersion = afterUpload.replace(/^v\d+\//, '');
-  const lastDotIndex = withoutVersion.lastIndexOf('.');
-  return lastDotIndex !== -1 ? withoutVersion.substring(0, lastDotIndex) : withoutVersion;
-}
-
-async function safeDeleteCloudinaryFile(url: string): Promise<void> {
-  const publicId = extractPublicId(url);
-  if (publicId) {
-    try {
-      await cloudinaryService.deleteFile(publicId);
-    } catch (err) {
-      logger.warn(`Could not delete Cloudinary file (${publicId}):`, err);
-    }
-  }
 }
 
 export class ProjectService {
@@ -249,22 +230,27 @@ export class ProjectService {
     }
 
     // 2. Handle mainImage replacement
+    const oldMainImage = project.mainImage;
     if (files?.mainImage && files.mainImage.length > 0) {
-      const oldImage = project.mainImage;
       const uploaded = await cloudinaryService.uploadImage(
         files.mainImage[0].buffer,
         'portfolio/projects',
       );
       project.mainImage = uploaded.secureUrl;
-      if (oldImage && oldImage !== uploaded.secureUrl) {
-        await safeDeleteCloudinaryFile(oldImage);
+      if (oldMainImage && oldMainImage !== uploaded.secureUrl) {
+        await deleteAssetByUrl(oldMainImage);
       }
-    } else if (data.mainImage) {
+    } else if (data.mainImage !== undefined) {
       project.mainImage = data.mainImage;
+      if (oldMainImage && oldMainImage !== data.mainImage) {
+        await deleteAssetByUrl(oldMainImage);
+      }
     }
 
     // 3. Handle additional screenshots
+    const oldScreenshots = [...(project.screenshots || [])];
     if (files?.screenshots && files.screenshots.length > 0) {
+      project.screenshots = project.screenshots || [];
       for (const file of files.screenshots) {
         const uploaded = await cloudinaryService.uploadImage(
           file.buffer,
@@ -276,6 +262,13 @@ export class ProjectService {
 
     if (data.screenshots) {
       project.screenshots = data.screenshots;
+    }
+
+    const removedScreenshots = oldScreenshots.filter(
+      (url) => !(project.screenshots || []).includes(url),
+    );
+    if (removedScreenshots.length > 0) {
+      await Promise.all(removedScreenshots.map((url) => deleteAssetByUrl(url)));
     }
 
     // 4. Update bilingual and scalar fields
@@ -344,11 +337,11 @@ export class ProjectService {
 
     // Clean up images in Cloudinary
     if (project.mainImage) {
-      await safeDeleteCloudinaryFile(project.mainImage);
+      await deleteAssetByUrl(project.mainImage);
     }
 
     if (project.screenshots && project.screenshots.length > 0) {
-      await Promise.all(project.screenshots.map((url) => safeDeleteCloudinaryFile(url)));
+      await Promise.all(project.screenshots.map((url) => deleteAssetByUrl(url)));
     }
 
     await Project.findByIdAndDelete(id);

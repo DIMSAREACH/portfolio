@@ -1,33 +1,71 @@
 services:
+  mongo:
+    image: mongo:7
+    restart: always
+    command: ["mongod", "--auth"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb_prod_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=portfolio
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet -u \"$$MONGO_INITDB_ROOT_USERNAME\" -p \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" | grep 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     restart: always
+    stop_grace_period: 15s
     ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=production
+      - "127.0.0.1:3000:3000"
     env_file:
       - ./backend/.env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongo:27017/portfolio?authSource=admin
+      - MONGODB_URI=mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongo:27017/portfolio?authSource=admin
+      - CORS_ORIGIN=http://localhost,http://localhost:80,http://127.0.0.1
+      - RATE_LIMIT_WINDOW_MS=900000
+      - RATE_LIMIT_MAX_REQUESTS=300
+    volumes:
+      - uploads_prod_data:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/v1/health"]
-      interval: 30s
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/v1/health/ready"]
+      interval: 20s
       timeout: 5s
-      retries: 3
+      retries: 5
+      start_period: 15s
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     restart: always
+    stop_grace_period: 15s
     ports:
       - "80:80"
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80"]
-      interval: 30s
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:80"]
+      interval: 20s
       timeout: 5s
-      retries: 3
+      retries: 5
+      start_period: 10s
+
+volumes:
+  mongodb_prod_data:
+  uploads_prod_data:

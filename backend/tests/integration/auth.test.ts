@@ -50,6 +50,7 @@ describe('Auth Endpoints Integration Tests (/api/v1/auth)', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data).toHaveProperty('accessToken');
+      expect(res.body.data).not.toHaveProperty('refreshToken');
       expect(res.body.data).toHaveProperty('user');
       expect(res.body.data.user.email).toBe('admin@portfolio.dev');
       expect(res.body.data.user).not.toHaveProperty('password');

@@ -1,12 +1,17 @@
 <div class="relative overflow-hidden">
-  <!-- AMBIENT TOP LIGHTING GLOWS -->
+  <!-- AMBIENT TOP LIGHTING GLOWS + INTERACTIVE 3D WEBGL HERO SCENE -->
+  <div class="absolute top-0 inset-x-0 h-[100vh] min-h-[680px] max-h-[1040px] pointer-events-none z-0 overflow-hidden hero-3d-mask">
+    @defer (on idle) {
+      <app-hero-scene-3d mode="hero" [intensity]="1"></app-hero-scene-3d>
+    }
+  </div>
   <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[650px] pointer-events-none hero-glow -z-10"></div>
   <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-500/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
   <div class="absolute top-96 -right-32 w-96 h-96 bg-purple-500/10 dark:bg-purple-500/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
   <!-- HERO SECTION -->
   <section
-    class="relative min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-8 pb-4 md:pt-14 md:pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+    class="relative z-10 min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-8 pb-4 md:pt-14 md:pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
     aria-label="Hero Introduction"
   >
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center my-auto">
@@ -149,14 +154,20 @@
         }
       </div>
 
-      <!-- Right Column: Interactive Profile Visual Card (Circular Redesign) -->
+      <!-- Right Column: Interactive Profile Visual Card (3D Depth Circular Redesign) -->
       <div class="hero-anim-visual lg:col-span-5 flex justify-center items-center py-4 sm:py-6">
-        <div class="relative w-full max-w-[290px] xs:max-w-[330px] sm:max-w-[390px] md:max-w-[420px] aspect-square flex items-center justify-center">
+        <div
+          appTilt3d
+          [tiltMaxAngle]="5"
+          [tiltScale]="1.01"
+          [tiltGlare]="false"
+          class="hero-visual-3d relative w-full max-w-[290px] xs:max-w-[330px] sm:max-w-[390px] md:max-w-[420px] aspect-square flex items-center justify-center"
+        >
           <!-- Ambient Glow Aura -->
           <div class="absolute -inset-4 sm:-inset-8 bg-gradient-to-tr from-indigo-500/30 via-purple-500/25 to-pink-500/20 rounded-full blur-2xl sm:blur-3xl pointer-events-none -z-10 animate-pulse-subtle"></div>
 
-          <!-- Decorative Orbital Accent Ring -->
-          <div class="absolute -inset-3 sm:-inset-5 rounded-full border border-dashed border-indigo-400/30 dark:border-indigo-400/20 pointer-events-none animate-spin-orbital">
+          <!-- Decorative 3D Tilted Orbital Accent Ring -->
+          <div class="hero-orbit-depth absolute -inset-3 sm:-inset-5 rounded-full border border-dashed border-indigo-400/35 dark:border-indigo-400/25 pointer-events-none animate-spin-orbital">
             <div class="absolute -top-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 shadow-md shadow-indigo-500/50"></div>
             <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 shadow-sm shadow-purple-500/50"></div>
           </div>
@@ -171,6 +182,7 @@
                   [alt]="(profile()?.fullName | localize) || 'Profile'"
                   class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="eager"
+                  fetchpriority="high"
                   decoding="async"
                 />
                 <!-- Subtle Gradient Vignette to enhance depth -->
@@ -180,18 +192,6 @@
                   <i class="pi pi-user text-6xl opacity-40"></i>
                 </div>
               }
-            </div>
-
-
-            <!-- Floating Micro-Widget: Architecture (Bottom Left) -->
-            <div class="absolute -bottom-2 -left-3 sm:-bottom-3 sm:-left-5 md:-bottom-4 md:-left-6 z-20 hidden sm:flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/90 shadow-xl shadow-purple-500/10 animate-float-reverse hover:scale-105 transition-transform duration-300">
-              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-50 to-purple-100/80 dark:from-purple-950/80 dark:to-purple-900/40 flex items-center justify-center text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-900/50 shadow-sm">
-                <i class="pi pi-server text-sm"></i>
-              </span>
-              <div class="text-left">
-                <div class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Architecture</div>
-                <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Full-Stack & Cloud</div>
-              </div>
             </div>
           </div>
         </div>
@@ -224,7 +224,7 @@
       [threshold]="0.1"
       class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
     >
-      <div class="glass-card rounded-2xl p-5 sm:p-6 text-center group hover:-translate-y-1 transition-all">
+      <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.01" class="glass-card rounded-2xl p-5 sm:p-6 text-center group">
         <div
           [appCountUp]="metricsProjects()"
           [duration]="1800"
@@ -235,7 +235,7 @@
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-5 sm:p-6 text-center group hover:-translate-y-1 transition-all">
+      <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.01" class="glass-card rounded-2xl p-5 sm:p-6 text-center group">
         <div
           [appCountUp]="metricsSkills()"
           [duration]="1800"
@@ -246,7 +246,7 @@
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-5 sm:p-6 text-center group hover:-translate-y-1 transition-all">
+      <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.01" class="glass-card rounded-2xl p-5 sm:p-6 text-center group">
         <div
           appCountUp="100%"
           [duration]="1800"
@@ -257,7 +257,7 @@
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-5 sm:p-6 text-center group hover:-translate-y-1 transition-all">
+      <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.01" class="glass-card rounded-2xl p-5 sm:p-6 text-center group">
         <div
           appCountUp="99.9%"
           [duration]="1800"
@@ -396,15 +396,34 @@
       </p>
     </div>
 
+    <!-- Interactive 3D Skills Globe Showcase -->
+    @if (skills().length > 0) {
+      <div class="mb-10 max-w-4xl mx-auto">
+        @defer (on viewport) {
+          <app-skills-globe-3d
+            [skills]="skills()"
+            [height]="340"
+            [selectedSkillName]="selectedGlobeSkill()"
+            (skillSelected)="onGlobeSkillSelect($event)"
+          ></app-skills-globe-3d>
+        } @placeholder {
+          <div class="h-[340px] rounded-3xl bg-slate-100/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 animate-pulse"></div>
+        }
+      </div>
+    }
+
     <!-- Bento Grid Categories -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       @for (group of skillsGrouped(); track group.categoryName; let sIdx = $index) {
         <div
+          appTilt3d
+          [tiltMaxAngle]="3.5"
+          [tiltScale]="1.006"
           pAnimateOnScroll
           enterClass="animate-enter fade-in-10 slide-in-from-b-16 animate-duration-1000"
           leaveClass="animate-leave fade-out-0 animate-duration-100"
           [threshold]="0.1"
-          class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 transition-all duration-300 hover:-translate-y-1"
+          class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5"
         >
           <div>
             <!-- Group Header -->
@@ -426,9 +445,17 @@
             <div class="flex flex-wrap gap-2 pt-1">
               @for (skill of group.skills; track skill._id) {
                 <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all hover:scale-[1.02]"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all hover:scale-[1.02]"
+                  [ngClass]="
+                    selectedGlobeSkill() === skill.name
+                      ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/30 scale-[1.05]'
+                      : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200/70 dark:border-slate-700/70 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400'
+                  "
                 >
-                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500/80"></span>
+                  <span
+                    class="w-1.5 h-1.5 rounded-full"
+                    [ngClass]="selectedGlobeSkill() === skill.name ? 'bg-white' : 'bg-indigo-500/80'"
+                  ></span>
                   <span>{{ skill.name }}</span>
                 </span>
               }
@@ -559,12 +586,22 @@
       <div class="absolute -inset-2 bg-gradient-to-r from-indigo-600/30 via-purple-600/25 to-pink-600/30 rounded-[2.5rem] blur-2xl opacity-70 pointer-events-none -z-10"></div>
 
       <div
+        appTilt3d
+        [tiltMaxAngle]="2"
+        [tiltScale]="1.004"
         pAnimateOnScroll
         enterClass="animate-enter fade-in-10 slide-in-from-b-16 animate-duration-1000"
         leaveClass="animate-leave fade-out-0 animate-duration-100"
         [threshold]="0.1"
         class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950/95 to-purple-950 p-8 sm:p-12 md:p-16 shadow-2xl border border-indigo-400/25 backdrop-blur-xl text-center"
       >
+        <!-- Subtle Ambient 3D Particle Network inside CTA -->
+        @defer (on viewport) {
+          <app-hero-scene-3d mode="ambient" [intensity]="0.8"></app-hero-scene-3d>
+        } @placeholder {
+          <div class="absolute inset-0 pointer-events-none"></div>
+        }
+
         <!-- Top Light Rim Accent -->
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent pointer-events-none"></div>
 

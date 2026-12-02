@@ -38,8 +38,11 @@
   box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.25), 0 2px 8px -1px rgba(0, 0, 0, 0.2);
 }
 
-.glass-card:hover {
+.glass-card:not(.tilt-3d-host):hover {
   transform: translateY(-4px);
+}
+
+.glass-card:hover {
   box-shadow: 0 20px 32px -8px rgba(99, 102, 241, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
   border-color: rgba(165, 180, 252, 0.6);
 }

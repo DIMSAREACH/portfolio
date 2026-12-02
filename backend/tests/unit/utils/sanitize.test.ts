@@ -3,6 +3,7 @@ import {
   escapeRegex,
   isOriginAllowed,
   validateFileMagicBytes,
+  stripMongoOperators,
 } from '../../../src/utils/sanitize';
 
 describe('Security Sanitization Utilities', () => {
@@ -45,6 +46,10 @@ describe('Security Sanitization Utilities', () => {
       // Host injection
       expect(isOriginAllowed('http://localhost.attacker.com', configuredOrigins, true)).toBe(false);
       expect(isOriginAllowed('https://portfolio.dev.attacker.com', configuredOrigins, true)).toBe(false);
+    });
+
+    it('should block wildcard origin in production', () => {
+      expect(isOriginAllowed('https://evil.com', '*', true)).toBe(false);
     });
 
     it('should allow standard localhost ports in development mode', () => {
@@ -95,6 +100,37 @@ describe('Security Sanitization Utilities', () => {
 
       const fakePdf = Buffer.from('Not a real pdf');
       expect(validateFileMagicBytes(fakePdf, 'application/pdf')).toBe(false);
+    });
+
+    it('should reject disguised non-video payloads for video MIME types', () => {
+      const fakeVideo = Buffer.from('<script>alert(1)</script>');
+      expect(validateFileMagicBytes(fakeVideo, 'video/mp4')).toBe(false);
+
+      const validMp4 = Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70]);
+      expect(validateFileMagicBytes(validMp4, 'video/mp4')).toBe(true);
+    });
+  });
+
+  describe('stripMongoOperators', () => {
+    it('should remove keys starting with $ or containing . recursively', () => {
+      const input: Record<string, unknown> = {
+        email: 'admin@portfolio.dev',
+        $ne: '',
+        nested: {
+          $gt: 0,
+          'role.admin': true,
+          safe: 'value',
+        },
+        items: [{ $where: '1===1', name: 'ok' }],
+      };
+
+      stripMongoOperators(input);
+
+      expect(input).toEqual({
+        email: 'admin@portfolio.dev',
+        nested: { safe: 'value' },
+        items: [{ name: 'ok' }],
+      });
     });
   });
 });

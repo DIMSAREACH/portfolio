@@ -512,11 +512,11 @@ app-root {
 
 /* Interactive Card Micro-Interactions */
 .card-interactive {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-.card-interactive:hover {
-  transform: translateY(-4px) !important;
+.card-interactive:not(.tilt-3d-host):hover {
+  transform: translateY(-2px) !important;
 }
 
 /* Accessible reduced-motion handling */
@@ -590,59 +590,96 @@ app-root {
 /* Floating overlay panel */
 .p-cascadeselect-overlay {
   z-index: 99999 !important;
-  border-radius: 1rem !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border-radius: 0.875rem !important;
+  border: 1px solid rgba(226, 232, 240, 0.95) !important;
   background: rgba(255, 255, 255, 0.98) !important;
-  backdrop-filter: blur(20px) !important;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+  backdrop-filter: blur(16px) !important;
+  box-shadow: 0 20px 28px -6px rgba(15, 23, 42, 0.14), 0 8px 12px -6px rgba(15, 23, 42, 0.08) !important;
   overflow: hidden !important;
   padding: 0.375rem !important;
+  min-width: 5rem !important;
 }
 
-.dark .p-cascadeselect-overlay {
+.dark .p-cascadeselect-overlay,
+[data-theme="dark"] .p-cascadeselect-overlay {
   background: rgba(15, 23, 42, 0.98) !important;
   border: 1px solid rgba(51, 65, 85, 0.9) !important;
+  box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.5) !important;
   color: #f1f5f9 !important;
 }
 
-/* Options / items */
-.p-cascadeselect-option {
-  border-radius: 0.75rem !important;
-  margin: 0.125rem 0 !important;
-  padding: 0.625rem 0.875rem !important;
-  font-weight: 600 !important;
-  font-size: 0.875rem !important;
-  color: #334155 !important;
-  transition: all 0.15s ease !important;
+.p-cascadeselect-list {
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.2rem !important;
 }
 
-.dark .p-cascadeselect-option {
+/* Keep outer <li> clean so there is zero double-padding or nested boxes */
+.p-cascadeselect-option,
+.p-cascadeselect-option.p-focus,
+.p-cascadeselect-option.p-cascadeselect-option-active,
+.p-cascadeselect-option.p-cascadeselect-option-selected,
+.p-cascadeselect-option.p-cascadeselect-option-selected.p-focus,
+.p-cascadeselect-option[aria-selected="true"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0.75rem !important;
+}
+
+/* Single crisp inner option pill */
+.p-cascadeselect-option-content {
+  border-radius: 0.75rem !important;
+  padding: 0.625rem 0.875rem !important;
+  margin: 0 !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
+  color: #334155 !important;
+  background: transparent !important;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.dark .p-cascadeselect-option-content {
   color: #e2e8f0 !important;
 }
 
-.p-cascadeselect-option:not(.p-disabled):hover {
-  background: rgba(241, 245, 249, 0.95) !important;
+.p-cascadeselect-option:not(.p-disabled):not(.p-cascadeselect-option-selected):hover > .p-cascadeselect-option-content,
+.p-cascadeselect-option.p-focus:not(.p-cascadeselect-option-selected) > .p-cascadeselect-option-content {
+  background: #f1f5f9 !important;
   color: #0f172a !important;
 }
 
-.dark .p-cascadeselect-option:not(.p-disabled):hover {
+.dark .p-cascadeselect-option:not(.p-disabled):not(.p-cascadeselect-option-selected):hover > .p-cascadeselect-option-content,
+.dark .p-cascadeselect-option.p-focus:not(.p-cascadeselect-option-selected) > .p-cascadeselect-option-content {
   background: rgba(30, 41, 59, 0.9) !important;
   color: #ffffff !important;
 }
 
-/* Replace emerald green with indigo palette */
-.p-cascadeselect-option.p-cascadeselect-option-active,
-.p-cascadeselect-option.p-cascadeselect-option-selected,
-.p-cascadeselect-option[aria-selected="true"] {
-  background: rgba(238, 242, 255, 0.95) !important;
-  color: #4f46e5 !important;
+/* Active / Selected option matches desktop indigo pill tabs (zero green, zero nested box) */
+.p-cascadeselect-option.p-cascadeselect-option-active > .p-cascadeselect-option-content,
+.p-cascadeselect-option.p-cascadeselect-option-selected > .p-cascadeselect-option-content,
+.p-cascadeselect-option[aria-selected="true"] > .p-cascadeselect-option-content {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35) !important;
 }
 
-.dark .p-cascadeselect-option.p-cascadeselect-option-active,
-.dark .p-cascadeselect-option.p-cascadeselect-option-selected,
-.dark .p-cascadeselect-option[aria-selected="true"] {
-  background: rgba(49, 46, 129, 0.5) !important;
-  color: #a5b4fc !important;
+.dark .p-cascadeselect-option.p-cascadeselect-option-active > .p-cascadeselect-option-content,
+.dark .p-cascadeselect-option.p-cascadeselect-option-selected > .p-cascadeselect-option-content,
+.dark .p-cascadeselect-option[aria-selected="true"] > .p-cascadeselect-option-content {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px -2px rgba(99, 102, 241, 0.45) !important;
+}
+
+.p-cascadeselect-option.p-cascadeselect-option-selected .p-cascadeselect-group-icon,
+.p-cascadeselect-option[aria-selected="true"] .p-cascadeselect-group-icon {
+  color: #ffffff !important;
 }
 
 .p-cascadeselect-group-icon {
@@ -690,18 +727,6 @@ app-root {
 
 .portfolio-cascadeselect .p-cascadeselect-clear-icon:hover {
   color: #ef4444 !important;
-}
-
-.p-cascadeselect-overlay {
-  border-radius: 1rem !important;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
-  backdrop-filter: blur(16px) !important;
-}
-
-.dark .p-cascadeselect-overlay,
-[data-theme="dark"] .p-cascadeselect-overlay {
-  background: rgba(15, 23, 42, 0.96) !important;
-  border: 1px solid rgba(51, 65, 85, 0.8) !important;
 }
 
 /* Admin Form Variant */
@@ -800,31 +825,7 @@ app-root {
   color: #94a3b8 !important;
 }
 
-/* CascadeSelect Overlay & List Items (Sleek Modern Indigo/Slate Styling) */
-.p-cascadeselect-overlay {
-  border-radius: 0.875rem !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  background: rgba(255, 255, 255, 0.98) !important;
-  backdrop-filter: blur(16px) !important;
-  padding: 0.375rem !important;
-  min-width: 5rem !important;
-}
-
-.dark .p-cascadeselect-overlay,
-[data-theme="dark"] .p-cascadeselect-overlay {
-  background: rgba(15, 23, 42, 0.98) !important;
-  border: 1px solid rgba(51, 65, 85, 0.9) !important;
-  box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.5) !important;
-  color: #f1f5f9 !important;
-}
-
-.p-cascadeselect-list {
-  padding: 0 !important;
-  margin: 0 !important;
-  list-style: none !important;
-}
-
+/* CascadeSelect Legacy Item Selectors (Sleek Modern Indigo/Slate Styling) */
 .p-cascadeselect-item {
   border-radius: 0.5rem !important;
   margin: 0.125rem 0 !important;
@@ -976,6 +977,80 @@ app-root {
 .dark .p-datepicker-input-icon-container {
   color: #818cf8 !important;
 }
+
+/* ==========================================================================
+   3D Perspective Tilt & Specular Spotlight Glare System
+   ========================================================================== */
+.tilt-3d-host {
+  transform-style: preserve-3d;
+  position: relative;
+  backface-visibility: hidden;
+  /* Never let CSS transition transform while RAF lerp drives 3D tilt (prevents hover jitter!) */
+  transition-property: box-shadow, border-color, background-color, opacity !important;
+  transition-duration: 0.3s !important;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.tilt-3d-glare::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 30;
+  opacity: var(--tilt-glare-opacity, 0);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    420px circle at var(--tilt-glare-x, 50%) var(--tilt-glare-y, 50%),
+    rgba(99, 102, 241, 0.11) 0%,
+    rgba(168, 85, 247, 0.045) 38%,
+    transparent 72%
+  );
+}
+
+.dark .tilt-3d-glare::after,
+[data-theme="dark"] .tilt-3d-glare::after {
+  background: radial-gradient(
+    440px circle at var(--tilt-glare-x, 50%) var(--tilt-glare-y, 50%),
+    rgba(165, 180, 252, 0.13) 0%,
+    rgba(192, 132, 252, 0.06) 40%,
+    transparent 74%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-3d-host {
+    transform: none !important;
+  }
+  .tilt-3d-glare::after {
+    display: none !important;
+  }
+}
+
+/* 3D Hero Backdrop Fade Mask & True 3D Depth Layers */
+.hero-3d-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+}
+
+.hero-visual-3d {
+  transform-style: preserve-3d;
+}
+
+.hero-orbit-depth {
+  transform: translateZ(14px);
+}
+
+/* Clean hidden scrollbar utility for horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 
 
 

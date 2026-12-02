@@ -99,29 +99,33 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
         </div>
       </section>
 
-      <!-- Filter Controls: Segmented Track & Aligned Search with Stagger Entrance -->
+      <!-- Filter Controls: Unified Indigo-Pill Track & Search Bar -->
       <section class="space-y-4 animate-fade-in-up delay-150">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-2 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/60 backdrop-blur-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <!-- Type Filter Capsule Tabs (Desktop >= 1024px) -->
-          <div class="hidden lg:flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Experience Types">
+          <div
+            class="hidden lg:inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+            role="tablist"
+            aria-label="Experience Types"
+          >
             @for (opt of typeOptions; track opt.value) {
               <button
                 type="button"
                 role="tab"
                 [attr.aria-selected]="selectedType() === opt.value"
                 (click)="setTypeFilter(opt.value)"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
+                class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
                 [ngClass]="{
-                  'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/90 dark:border-slate-700 font-bold': selectedType() === opt.value,
-                  'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 border border-transparent': selectedType() !== opt.value
+                  'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': selectedType() === opt.value,
+                  'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': selectedType() !== opt.value
                 }"
               >
                 <span>{{ isKhmer() ? opt.labelKh : opt.labelEn }}</span>
                 <span
-                  class="px-1.5 py-0.5 rounded-full text-[11px] font-bold"
+                  class="px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors"
                   [ngClass]="{
-                    'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300': selectedType() === opt.value,
-                    'bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-400': selectedType() !== opt.value
+                    'bg-white/20 text-white': selectedType() === opt.value,
+                    'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-slate-600 group-hover:text-slate-900 dark:group-hover:text-white': selectedType() !== opt.value
                   }"
                 >
                   {{ getTypeCount(opt.value) }}
@@ -161,13 +165,13 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
               [value]="searchQuery()"
               (input)="onSearchInput($event)"
               [placeholder]="isKhmer() ? 'ស្វែងរកតាមស្ថាប័ន តួនាទី ឬបច្ចេកវិទ្យា...' : 'Filter by role, company, tech...'"
-              class="w-full pl-10 pr-9 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all shadow-2xs"
+              class="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs sm:text-sm bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:bg-white dark:focus:bg-slate-900 transition-all shadow-2xs"
             />
             @if (searchQuery()) {
               <button
                 type="button"
                 (click)="clearSearch()"
-                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 aria-label="Clear search"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -31,16 +31,6 @@ export const changePasswordValidator: ValidationChain[] = [
 ];
 
 /**
- * Validation rules for POST /api/v1/auth/firebase
- */
-export const firebaseLoginValidator: ValidationChain[] = [
-  body('idToken')
-    .trim()
-    .notEmpty()
-    .withMessage('Firebase ID token is required'),
-];
-
-/**
  * Validation rules for POST /api/v1/auth/forgot-password
  */
 export const forgotPasswordValidator: ValidationChain[] = [
@@ -71,7 +61,6 @@ export const resetPasswordValidator: ValidationChain[] = [
 export default {
   loginValidator,
   changePasswordValidator,
-  firebaseLoginValidator,
   forgotPasswordValidator,
   resetPasswordValidator,
 };

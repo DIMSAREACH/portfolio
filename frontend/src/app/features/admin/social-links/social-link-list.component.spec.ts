@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { MatDialog } from '@angular/material/dialog';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { SocialLinkListComponent } from './social-link-list.component';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { SocialLink } from '../../../core/models';
 
 describe('SocialLinkListComponent', () => {
@@ -20,8 +20,8 @@ describe('SocialLinkListComponent', () => {
     showSuccess: ReturnType<typeof vi.fn>;
     showError: ReturnType<typeof vi.fn>;
   };
-  let dialogMock: {
-    open: ReturnType<typeof vi.fn>;
+  let confirmDialogMock: {
+    confirm: ReturnType<typeof vi.fn>;
   };
 
   const mockLinks: SocialLink[] = [
@@ -62,8 +62,8 @@ describe('SocialLinkListComponent', () => {
       showError: vi.fn(),
     };
 
-    dialogMock = {
-      open: vi.fn(),
+    confirmDialogMock = {
+      confirm: vi.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -71,7 +71,7 @@ describe('SocialLinkListComponent', () => {
       providers: [
         { provide: PortfolioService, useValue: portfolioServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
-        { provide: MatDialog, useValue: dialogMock },
+        { provide: ConfirmDialogService, useValue: confirmDialogMock },
       ],
     }).compileComponents();
 
@@ -127,13 +127,11 @@ describe('SocialLinkListComponent', () => {
   });
 
   it('should delete a link on confirmation', () => {
-    dialogMock.open.mockReturnValue({
-      afterClosed: () => of(true),
-    });
+    confirmDialogMock.confirm.mockReturnValue(of(true));
 
     component.onDelete(mockLinks[0]);
 
-    expect(dialogMock.open).toHaveBeenCalled();
+    expect(confirmDialogMock.confirm).toHaveBeenCalled();
     expect(portfolioServiceMock.deleteAdminSocialLink).toHaveBeenCalledWith('link-1');
     expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Social link deleted successfully.');
   });
@@ -186,9 +184,7 @@ describe('SocialLinkListComponent', () => {
   });
 
   it('should trigger onDelete when clicking delete action button in table', () => {
-    dialogMock.open.mockReturnValue({
-      afterClosed: () => of(false),
-    });
+    confirmDialogMock.confirm.mockReturnValue(of(false));
     const deleteSpy = vi.spyOn(component, 'onDelete');
     const deleteBtns = fixture.nativeElement.querySelectorAll('button[aria-label="Delete link"]');
     expect(deleteBtns.length).toBe(2);

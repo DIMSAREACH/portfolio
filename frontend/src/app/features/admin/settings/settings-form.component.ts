@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
@@ -11,7 +12,7 @@ import { BilingualFieldComponent } from '../shared';
 @Component({
   selector: 'app-admin-settings-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, BilingualFieldComponent],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, BilingualFieldComponent],
   template: `
     <div class="w-full space-y-6 animate-fadeIn pb-12">
       <!-- Header -->
@@ -65,12 +66,26 @@ import { BilingualFieldComponent } from '../shared';
 
           <div class="divide-y divide-slate-100 dark:divide-slate-800">
             <!-- CV Download Toggle -->
-            <div class="py-4 flex items-center justify-between">
+            <div class="py-4 flex items-center justify-between gap-4">
               <div>
-                <span class="block text-sm font-semibold text-slate-900 dark:text-white">Enable CV Download</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Display "Download CV" button in header and navigation</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="block text-sm font-semibold text-slate-900 dark:text-white">Enable CV Download</span>
+                  @if (hasCvFile()) {
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                      PDF Ready ({{ cvFileName() }})
+                    </span>
+                  } @else {
+                    <a
+                      routerLink="/admin/cv"
+                      class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 hover:underline"
+                    >
+                      No PDF uploaded — Upload in CV Manager
+                    </a>
+                  }
+                </div>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Display "Download CV" button on hero and about pages when a CV PDF is uploaded</span>
               </div>
-              <label class="relative inline-flex items-center cursor-pointer ml-4">
+              <label class="relative inline-flex items-center cursor-pointer ml-4 shrink-0">
                 <input type="checkbox" formControlName="enableCvDownload" class="sr-only peer" />
                 <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 dark:bg-slate-700"></div>
               </label>
@@ -168,6 +183,8 @@ export class SettingsFormComponent implements OnInit, OnDestroy {
   private syncSub?: Subscription;
 
   public readonly isSaving = signal<boolean>(false);
+  public readonly hasCvFile = signal<boolean>(false);
+  public readonly cvFileName = signal<string>('CV.pdf');
 
   public readonly settingsForm: FormGroup = this.fb.group({
     siteTitle: [{ en: '', kh: '' }, Validators.required],
@@ -205,6 +222,9 @@ export class SettingsFormComponent implements OnInit, OnDestroy {
         const s = res.data;
         if (!s) return;
 
+        this.hasCvFile.set(Boolean(s.cvFile?.url));
+        this.cvFileName.set(s.cvFile?.fileName || 'CV.pdf');
+
         this.settingsForm.patchValue({
           siteTitle: s.siteTitle || { en: '', kh: '' },
           siteDescription: s.siteDescription || { en: '', kh: '' },
@@ -222,21 +242,29 @@ export class SettingsFormComponent implements OnInit, OnDestroy {
   }
 
   public onSubmit(): void {
-    if (this.settingsForm.invalid) {
+    const formVal = this.settingsForm.value;
+    if (this.settingsForm.invalid || !formVal.siteTitle?.en?.trim()) {
       this.notificationService.showError('Please check form fields for errors.');
       return;
     }
 
     this.isSaving.set(true);
-    const formVal = this.settingsForm.value;
 
     const payload: Partial<Settings> = {
-      siteTitle: formVal.siteTitle,
-      siteDescription: formVal.siteDescription,
+      siteTitle: {
+        en: formVal.siteTitle.en.trim(),
+        kh: formVal.siteTitle.kh?.trim() || formVal.siteTitle.en.trim(),
+      },
+      siteDescription: formVal.siteDescription
+        ? {
+            en: formVal.siteDescription.en?.trim() || '',
+            kh: formVal.siteDescription.kh?.trim() || formVal.siteDescription.en?.trim() || '',
+          }
+        : undefined,
       enableCvDownload: !!formVal.enableCvDownload,
       enableContactForm: !!formVal.enableContactForm,
       emailNotifications: !!formVal.emailNotifications,
-      notificationEmail: formVal.notificationEmail || undefined,
+      notificationEmail: formVal.notificationEmail?.trim() ?? '',
       maintenanceMode: !!formVal.maintenanceMode,
     };
 

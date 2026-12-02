@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { forkJoin, catchError, of, Subscription } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { SeoService } from '../../../core/services/seo.service';
 import {
   Profile,
   Project,
@@ -21,6 +22,9 @@ import {
   LocalizePipe,
   ProjectCardComponent,
   CountUpDirective,
+  Tilt3dDirective,
+  HeroScene3dComponent,
+  SkillsGlobe3dComponent,
 } from '../../../shared';
 
 // PrimeNG UI Modules
@@ -79,6 +83,9 @@ export interface TimelineItem {
     ChevronRight,
     ProjectCardComponent,
     CountUpDirective,
+    Tilt3dDirective,
+    HeroScene3dComponent,
+    SkillsGlobe3dComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
@@ -86,6 +93,7 @@ export interface TimelineItem {
 export class HomeComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly languageService = inject(LanguageService);
+  private readonly seoService = inject(SeoService);
 
   public readonly isKhmer = this.languageService.isKhmer;
   public readonly isLoading = signal<boolean>(true);
@@ -176,6 +184,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.resizeListener = null;
     }
     this.syncSub?.unsubscribe();
+    this.seoService.removeStructuredData('seo-home-schema');
   }
 
   public readonly profile = signal<Profile | null>(null);
@@ -188,45 +197,24 @@ export class HomeComponent implements OnInit, OnDestroy {
   public readonly education = signal<Education[]>([]);
   public readonly socialLinks = signal<SocialLink[]>([]);
   public readonly settings = signal<Settings | null>(null);
+  public readonly selectedGlobeSkill = signal<string | null>(null);
+
+  public onGlobeSkillSelect(skill: Skill): void {
+    const current = this.selectedGlobeSkill();
+    this.selectedGlobeSkill.set(current === skill.name ? null : skill.name);
+  }
 
   /**
-   * Social links synchronized directly from Admin CMS (with fallbacks if empty)
+   * Social links synchronized directly from Admin CMS
    */
   public readonly filteredSocialLinks = computed<SocialLink[]>(() => {
     const links = this.socialLinks();
-    if (links && links.length > 0) {
-      return [...links]
-        .filter((l) => l.isVisible !== false)
-        .sort((a, b) => (a.order || 0) - (b.order || 0));
+    if (!links || links.length === 0) {
+      return [];
     }
-
-    // Default fallback if database has no social links yet
-    return [
-      {
-        _id: 'default-github',
-        platform: 'github',
-        label: 'GitHub',
-        url: 'https://github.com/DIMSAREACH',
-        order: 1,
-        isVisible: true,
-      },
-      {
-        _id: 'default-linkedin',
-        platform: 'linkedin',
-        label: 'LinkedIn',
-        url: 'https://linkedin.com/in/dim-sareach-3aa6892b6',
-        order: 2,
-        isVisible: true,
-      },
-      {
-        _id: 'default-telegram',
-        platform: 'telegram',
-        label: 'Telegram',
-        url: 'https://t.me/sareach_dim',
-        order: 3,
-        isVisible: true,
-      },
-    ];
+    return [...links]
+      .filter((l) => l.isVisible !== false)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
   });
 
   /**
@@ -398,6 +386,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         if (results.settings?.data) {
           this.settings.set(results.settings.data);
         }
+        this.updateHomeStructuredData();
         this.lastLoadedTimestamp = Date.now();
         this.isLoading.set(false);
       },
@@ -406,6 +395,51 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
       },
     });
+  }
+
+  private updateHomeStructuredData(): void {
+    const profile = this.profile();
+    const name = profile?.fullName?.en || 'Dim Sareach';
+    const jobTitle = profile?.title?.en || 'Full Stack Developer';
+    const description =
+      profile?.introduction?.en || this.seoService.defaultDescription;
+    const siteUrl = this.seoService.resolveAbsoluteUrl('/');
+    const profileImage = profile?.profileImage
+      ? this.seoService.resolveAbsoluteUrl(profile.profileImage)
+      : undefined;
+
+    if (profileImage) {
+      this.seoService.updateMetaTags({
+        description,
+        image: profileImage,
+      });
+    }
+
+    const sameAs = this.filteredSocialLinks()
+      .map((link) => link.url)
+      .filter((url) => typeof url === 'string' && /^https?:\/\//i.test(url));
+
+    this.seoService.setStructuredData(
+      [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name,
+          jobTitle,
+          description,
+          url: siteUrl,
+          ...(profileImage ? { image: profileImage } : {}),
+          ...(sameAs.length > 0 ? { sameAs } : {}),
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: this.settings()?.siteTitle?.en || this.seoService.siteName,
+          url: siteUrl,
+        },
+      ],
+      'seo-home-schema',
+    );
   }
 
   public getSocialIcon(platform: string): string {

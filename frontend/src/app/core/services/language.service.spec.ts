@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
-import { provideTranslateService } from '@ngx-translate/core';
 import { LanguageService } from './language.service';
 import { BilingualField, BilingualArrayField } from '../models';
 
@@ -12,13 +11,7 @@ describe('LanguageService', () => {
     localStorage.clear();
 
     TestBed.configureTestingModule({
-      providers: [
-        LanguageService,
-        provideTranslateService({
-          fallbackLang: 'en',
-          lang: 'en',
-        }),
-      ],
+      providers: [LanguageService],
     });
 
     service = TestBed.inject(LanguageService);

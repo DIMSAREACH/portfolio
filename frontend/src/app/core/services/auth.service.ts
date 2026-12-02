@@ -1,7 +1,6 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { Observable, from, tap, catchError, throwError, finalize, switchMap } from 'rxjs';
+import { Observable, tap, catchError, throwError, finalize, shareReplay } from 'rxjs';
 import { ApiService } from './api.service';
-import { FirebaseAuthService } from './firebase-auth.service';
 import {
   User,
   LoginCredentials,
@@ -15,7 +14,6 @@ import {
 })
 export class AuthService {
   private readonly apiService = inject(ApiService);
-  private readonly firebaseAuthService = inject(FirebaseAuthService);
 
   /**
    * Signal-based state management per PRD Section 10.2
@@ -43,47 +41,11 @@ export class AuthService {
       .pipe(
         tap((response) => {
           if (response?.data?.accessToken && response?.data?.user) {
-            this.setSession(
-              response.data.user,
-              response.data.accessToken,
-              response.data.refreshToken,
-            );
+            this.setSession(response.data.user, response.data.accessToken);
           }
         }),
         finalize(() => this.isLoading.set(false)),
       );
-  }
-
-  /**
-   * Authenticate admin user with Firebase ID Token
-   */
-  public loginWithFirebaseToken(idToken: string): Observable<ApiResponse<AuthResponse>> {
-    this.isLoading.set(true);
-    return this.apiService
-      .post<ApiResponse<AuthResponse>>('/auth/firebase', { idToken })
-      .pipe(
-        tap((response) => {
-          if (response?.data?.accessToken && response?.data?.user) {
-            this.setSession(
-              response.data.user,
-              response.data.accessToken,
-              response.data.refreshToken,
-            );
-          }
-        }),
-        finalize(() => this.isLoading.set(false)),
-      );
-  }
-
-  /**
-   * Authenticate admin user with Firebase Email and Password
-   */
-  public loginWithFirebase(email: string, password: string): Observable<ApiResponse<AuthResponse>> {
-    this.isLoading.set(true);
-    return from(this.firebaseAuthService.signInWithEmail(email, password)).pipe(
-      switchMap((idToken) => this.loginWithFirebaseToken(idToken)),
-      finalize(() => this.isLoading.set(false)),
-    );
   }
 
   /**
@@ -92,7 +54,6 @@ export class AuthService {
   public logout(): Observable<ApiResponse<null>> {
     this.isLoading.set(true);
     this.isExplicitlyLoggedOut.set(true);
-    this.firebaseAuthService.logout();
     return this.apiService.post<ApiResponse<null>>('/auth/logout', {}).pipe(
       tap(() => this.clearSession()),
       catchError((err) => {
@@ -108,45 +69,23 @@ export class AuthService {
   }
 
   /**
-   * Retrieve cached refresh token from client storage
+   * Silent refresh token using HTTP-only cookie.
+   * Concurrent callers (guards + interceptor) share a single in-flight request so
+   * rotating refresh tokens are never consumed twice.
    */
-  public getStoredRefreshToken(): string | null {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        return localStorage.getItem('portfolio_refresh_token');
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  }
+  private refreshInFlight$: Observable<ApiResponse<AuthResponse>> | null = null;
 
-  public setStoredRefreshToken(token: string): void {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        localStorage.setItem('portfolio_refresh_token', token);
-      } catch {
-        // Silently continue
-      }
-    }
-  }
-
-  /**
-   * Silent refresh token using HTTP-only cookie or body payload fallback
-   */
   public refreshToken(): Observable<ApiResponse<AuthResponse>> {
-    const storedToken = this.getStoredRefreshToken();
-    const payload = storedToken ? { refreshToken: storedToken } : {};
+    if (this.refreshInFlight$) {
+      return this.refreshInFlight$;
+    }
 
-    return this.apiService.post<ApiResponse<AuthResponse>>('/auth/refresh', payload).pipe(
+    this.refreshInFlight$ = this.apiService.post<ApiResponse<AuthResponse>>('/auth/refresh', {}).pipe(
       tap((response) => {
         if (response?.data?.accessToken) {
           this.accessToken.set(response.data.accessToken);
           if (response.data.user) {
             this.currentUser.set(response.data.user);
-          }
-          if (response.data.refreshToken) {
-            this.setStoredRefreshToken(response.data.refreshToken);
           }
           this.isExplicitlyLoggedOut.set(false);
         }
@@ -155,7 +94,13 @@ export class AuthService {
         this.clearSession();
         return throwError(() => error);
       }),
+      finalize(() => {
+        this.refreshInFlight$ = null;
+      }),
+      shareReplay(1),
     );
+
+    return this.refreshInFlight$;
   }
 
   /**
@@ -175,7 +120,7 @@ export class AuthService {
    * Change admin password
    */
   public changePassword(request: ChangePasswordRequest): Observable<ApiResponse<null>> {
-    return this.apiService.post<ApiResponse<null>>('/auth/change-password', request);
+    return this.apiService.patch<ApiResponse<null>>('/auth/change-password', request);
   }
 
   /**
@@ -206,10 +151,7 @@ export class AuthService {
   public hasSessionHint(): boolean {
     if (typeof window !== 'undefined' && window.localStorage) {
       try {
-        return (
-          localStorage.getItem('portfolio_has_session') === '1' ||
-          !!localStorage.getItem('portfolio_refresh_token')
-        );
+        return localStorage.getItem('portfolio_has_session') === '1';
       } catch {
         return false;
       }
@@ -220,16 +162,14 @@ export class AuthService {
   /**
    * Internal session setters
    */
-  public setSession(user: User, token: string, refreshToken?: string): void {
+  public setSession(user: User, token: string): void {
     this.isExplicitlyLoggedOut.set(false);
     this.currentUser.set(user);
     this.accessToken.set(token);
     if (typeof window !== 'undefined' && window.localStorage) {
       try {
         localStorage.setItem('portfolio_has_session', '1');
-        if (refreshToken) {
-          localStorage.setItem('portfolio_refresh_token', refreshToken);
-        }
+        localStorage.removeItem('portfolio_refresh_token');
       } catch {
         // Silently continue in environments without localStorage
       }

@@ -225,12 +225,12 @@ export class SkillFormComponent implements OnInit {
   public readonly isSubmitted = signal<boolean>(false);
 
   public readonly categoryPresets: CategoryPreset[] = [
-    { label: 'Frontend', en: 'Frontend', kh: 'ផ្នែកខាងមុខ' },
-    { label: 'Backend', en: 'Backend', kh: 'ផ្នែកខាងក្រោយ' },
-    { label: 'Database', en: 'Database', kh: 'មូលដ្ឋានទិន្នន័យ' },
-    { label: 'Cloud & DevOps', en: 'Cloud & DevOps', kh: 'ពពក និងដេវអបស៍' },
-    { label: 'Mobile App', en: 'Mobile App', kh: 'កម្មវិធីទូរស័ព្ទ' },
-    { label: 'Tools & Workflow', en: 'Tools & Workflow', kh: 'ឧបករណ៍ និងដំណើរការការងារ' },
+    { label: 'Frontend', en: 'Frontend', kh: 'Frontend' },
+    { label: 'Backend', en: 'Backend', kh: 'Backend' },
+    { label: 'Database', en: 'Database', kh: 'Database' },
+    { label: 'Cloud & DevOps', en: 'Cloud & DevOps', kh: 'Cloud & DevOps' },
+    { label: 'Mobile App', en: 'Mobile App', kh: 'Mobile App' },
+    { label: 'Tools & Workflow', en: 'Tools & Workflow', kh: 'Tools & Workflow' },
   ];
 
   public skillForm: FormGroup = this.fb.group({

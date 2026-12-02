@@ -408,17 +408,55 @@ export class CertificationFormComponent implements OnInit {
 
     this.isSubmitting.set(true);
     const formVal = this.certForm.value;
+    const issueDate = toPayloadDate(formVal.issueDate);
+    const expirationDate = toPayloadDate(formVal.expirationDate);
 
-    const payload: Partial<Certification> = {
-      ...formVal,
-      issueDate: toPayloadDate(formVal.issueDate) as unknown as Date,
-      expirationDate: (toPayloadDate(formVal.expirationDate) as unknown as Date) || null,
-    };
+    let requestBody: Partial<Certification> | FormData;
+
+    if (this.selectedImageFile) {
+      const formData = new FormData();
+      formData.append(
+        'name',
+        JSON.stringify({
+          en: formVal.name.en,
+          kh: formVal.name.kh || formVal.name.en,
+        }),
+      );
+      formData.append(
+        'organization',
+        JSON.stringify({
+          en: formVal.organization.en,
+          kh: formVal.organization.kh || formVal.organization.en,
+        }),
+      );
+      formData.append('type', String(formVal.type || 'certification'));
+      if (issueDate) formData.append('issueDate', String(issueDate));
+      if (expirationDate) formData.append('expirationDate', String(expirationDate));
+      if (formVal.credentialId) formData.append('credentialId', formVal.credentialId);
+      if (formVal.credentialUrl) formData.append('credentialUrl', formVal.credentialUrl);
+      if (formVal.description?.en || formVal.description?.kh) {
+        formData.append('description', JSON.stringify(formVal.description));
+      }
+      formData.append('isVisible', String(formVal.isVisible !== false));
+      formData.append('order', String(Number(formVal.order) || 0));
+      formData.append('image', this.selectedImageFile);
+      requestBody = formData;
+    } else {
+      requestBody = {
+        ...formVal,
+        issueDate: issueDate as unknown as Date,
+        expirationDate: (expirationDate as unknown as Date) || null,
+        ...(typeof formVal.image === 'string' && formVal.image.startsWith('file://')
+          ? { image: undefined }
+          : {}),
+      };
+    }
 
     if (this.isEditMode() && this.certId()) {
-      this.portfolioService.updateAdminCertification(this.certId()!, payload).subscribe({
+      this.portfolioService.updateAdminCertification(this.certId()!, requestBody).subscribe({
         next: () => {
           this.isSubmitting.set(false);
+          this.selectedImageFile = null;
           this.notificationService.showSuccess('Certification updated successfully!');
           this.router.navigate(['/admin/certifications']);
         },
@@ -428,9 +466,10 @@ export class CertificationFormComponent implements OnInit {
         },
       });
     } else {
-      this.portfolioService.createAdminCertification(payload).subscribe({
+      this.portfolioService.createAdminCertification(requestBody).subscribe({
         next: () => {
           this.isSubmitting.set(false);
+          this.selectedImageFile = null;
           this.notificationService.showSuccess('Certification created successfully!');
           this.router.navigate(['/admin/certifications']);
         },

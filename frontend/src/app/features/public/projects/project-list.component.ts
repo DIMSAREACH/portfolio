@@ -12,6 +12,7 @@ import {
   PaginationComponent,
   SkeletonLoaderComponent,
   LocalizePipe,
+  Tilt3dDirective,
 } from '../../../shared';
 
 import { AnimateOnScrollModule } from 'primeng/animateonscroll';
@@ -39,6 +40,7 @@ export interface ProjectCascadeItem {
     SkeletonLoaderComponent,
     LocalizePipe,
     AnimateOnScrollModule,
+    Tilt3dDirective,
   ],
   template: `
     <div class="relative py-12 md:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
@@ -71,7 +73,7 @@ export interface ProjectCascadeItem {
         <!-- Quick Summary Cards (Clean Portfolio Snapshot) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-1 w-full">
           <!-- Stat 1: Total Projects -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-indigo-300 dark:hover:border-indigo-700/70">
             <div>
               <div class="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                 <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
@@ -87,7 +89,7 @@ export interface ProjectCascadeItem {
           </div>
 
           <!-- Stat 2: Featured Highlights -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-amber-300 dark:hover:border-amber-700/70">
             <div>
               <div class="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +107,7 @@ export interface ProjectCascadeItem {
           </div>
 
           <!-- Stat 3: Tech Ecosystem -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-purple-300 dark:hover:border-purple-700/70">
             <div>
               <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,7 +125,7 @@ export interface ProjectCascadeItem {
           </div>
 
           <!-- Stat 4: Production Live Status -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-emerald-300 dark:hover:border-emerald-700/70">
             <div>
               <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -140,123 +142,159 @@ export interface ProjectCascadeItem {
         </div>
       </header>
 
-      <!-- Unified Filter & Command Bar Section with Stagger Entrance -->
-      <section class="space-y-4 animate-fade-in-up delay-150">
-        <!-- Main Bar: Category Tabs & Search Input & View Switcher -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-2 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/60 backdrop-blur-md">
+      <!-- Filter Controls: Clear Unclipped Category Track + Aligned Search & View Bar -->
+      <section class="space-y-3 animate-fade-in-up delay-150">
+        <!-- Row 1: Category Pills (Full width on lg/xl so all categories stay 100% visible with zero clipping) -->
+        <div class="flex flex-col gap-3">
           <!-- Primary Category Pills (Desktop >= 1024px) -->
-          <div class="hidden lg:flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Project Categories">
-            <button
-              type="button"
-              role="tab"
-              [attr.aria-selected]="selectedCategory() === 'all'"
-              (click)="onCategorySelect('all')"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
-              [ngClass]="{
-                'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/90 dark:border-slate-700 font-bold': selectedCategory() === 'all',
-                'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 border border-transparent': selectedCategory() !== 'all'
-              }"
+          <div class="hidden lg:flex items-center">
+            <div
+              class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+              role="tablist"
+              aria-label="Project Categories"
             >
-              <span>{{ isKhmer() ? 'ទាំងអស់' : 'All Projects' }}</span>
-            </button>
-
-            @for (cat of categories(); track cat._id) {
               <button
                 type="button"
                 role="tab"
-                [attr.aria-selected]="selectedCategory() === cat.slug"
-                (click)="onCategorySelect(cat.slug)"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
+                [attr.aria-selected]="selectedCategory() === 'all'"
+                (click)="onCategorySelect('all')"
+                class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
                 [ngClass]="{
-                  'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/90 dark:border-slate-700 font-bold': selectedCategory() === cat.slug,
-                  'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 border border-transparent': selectedCategory() !== cat.slug
+                  'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': selectedCategory() === 'all',
+                  'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': selectedCategory() !== 'all'
                 }"
               >
-                <span>{{ cat.name | localize }}</span>
-              </button>
-            }
-          </div>
-
-          <!-- Mobile & Tablet Responsive PrimeNG CascadeSelect (Visible < 1024px) -->
-          <div class="lg:hidden w-full flex-1">
-            <p-cascadeselect
-              [ngModel]="selectedCascadeItem()"
-              (ngModelChange)="onCascadeChange({ value: $event })"
-              [options]="cascadeCategories()"
-              [optionLabel]="isKhmer() ? 'cnameKh' : 'cname'"
-              [placeholder]="isKhmer() ? 'ជ្រើសរើសប្រភេទគម្រោង...' : 'All Projects'"
-              [showClear]="true"
-              appendTo="body"
-              (onChange)="onCascadeChange($event)"
-              (onClear)="onCascadeClear()"
-              styleClass="w-full portfolio-cascadeselect"
-              [style]="{ width: '100%', minWidth: '14rem' }"
-              inputId="project-cascadeselect"
-              ariaLabel="Select a Project Category"
-            />
-          </div>
-
-          <!-- Controls: Search Input & View Mode Switcher -->
-          <div class="flex items-center gap-2.5 w-full lg:w-auto">
-            <!-- Search Input -->
-            <div class="relative flex-1 lg:w-72">
-              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <svg class="w-3.5 h-3.5 shrink-0 transition-opacity" [ngClass]="selectedCategory() === 'all' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                 </svg>
-              </div>
-              <input
-                type="text"
-                [value]="searchQuery()"
-                (input)="onSearchInput($event)"
-                [placeholder]="isKhmer() ? 'ស្វែងរកគម្រោង...' : 'Search projects...'"
-                class="w-full pl-10 pr-9 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all shadow-2xs"
-              />
-              @if (searchQuery()) {
+                <span>{{ isKhmer() ? 'ទាំងអស់' : 'All Projects' }}</span>
+              </button>
+
+              @for (cat of categories(); track cat._id) {
                 <button
                   type="button"
-                  (click)="clearSearch()"
-                  class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                  aria-label="Clear search"
+                  role="tab"
+                  [attr.aria-selected]="selectedCategory() === cat.slug"
+                  (click)="onCategorySelect(cat.slug)"
+                  class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
+                  [ngClass]="{
+                    'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': selectedCategory() === cat.slug,
+                    'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': selectedCategory() !== cat.slug
+                  }"
                 >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  <svg class="w-3.5 h-3.5 shrink-0 transition-opacity" [ngClass]="selectedCategory() === cat.slug ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    @switch (getCategoryIconType(cat.slug, cat.name?.en)) {
+                      @case ('web') {
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      }
+                      @case ('mobile') {
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      }
+                      @case ('ai') {
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      }
+                      @case ('system') {
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2" />
+                      }
+                      @case ('cloud') {
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                      }
+                      @default {
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                      }
+                    }
                   </svg>
+                  <span>{{ cat.name | localize }}</span>
                 </button>
               }
             </div>
+          </div>
 
-            <!-- View Mode Switcher -->
-            <div class="flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs flex-shrink-0">
-              <button
-                type="button"
-                (click)="setViewMode('grid')"
-                [title]="isKhmer() ? 'ទម្រង់ក្រឡា (Grid)' : 'Grid View'"
-                class="p-1.5 rounded-lg transition-all"
-                [ngClass]="{
-                  'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold': viewMode() === 'grid',
-                  'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200': viewMode() !== 'grid'
-                }"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                </svg>
-              </button>
+          <!-- Row 2: Mobile Category Dropdown (< 1024px) + Search Input + View Mode Switcher -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Mobile & Tablet Responsive PrimeNG CascadeSelect (Visible < 1024px) -->
+            <div class="lg:hidden w-full sm:flex-1">
+              <p-cascadeselect
+                [ngModel]="selectedCascadeItem()"
+                (ngModelChange)="onCascadeChange({ value: $event })"
+                [options]="cascadeCategories()"
+                [optionLabel]="isKhmer() ? 'cnameKh' : 'cname'"
+                [placeholder]="isKhmer() ? 'ជ្រើសរើសប្រភេទគម្រោង...' : 'All Projects'"
+                [showClear]="true"
+                appendTo="body"
+                (onChange)="onCascadeChange($event)"
+                (onClear)="onCascadeClear()"
+                styleClass="w-full portfolio-cascadeselect"
+                [style]="{ width: '100%', minWidth: '14rem' }"
+                inputId="project-cascadeselect"
+                ariaLabel="Select a Project Category"
+              />
+            </div>
 
-              <button
-                type="button"
-                (click)="setViewMode('list')"
-                [title]="isKhmer() ? 'ទម្រង់បញ្ជី (List)' : 'List View'"
-                class="p-1.5 rounded-lg transition-all"
-                [ngClass]="{
-                  'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 shadow-xs font-bold': viewMode() === 'list',
-                  'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200': viewMode() !== 'list'
-                }"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              </button>
+            <!-- Controls: Search Input & View Mode Switcher -->
+            <div class="flex items-center justify-between sm:justify-end lg:justify-between gap-3 w-full">
+              <!-- Search Input (Matching Skills Search Styling) -->
+              <div class="relative flex-1 sm:max-w-sm">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  [value]="searchQuery()"
+                  (input)="onSearchInput($event)"
+                  [placeholder]="isKhmer() ? 'ស្វែងរកគម្រោង...' : 'Search projects...'"
+                  class="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs sm:text-sm bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:bg-white dark:focus:bg-slate-900 transition-all shadow-2xs"
+                />
+                @if (searchQuery()) {
+                  <button
+                    type="button"
+                    (click)="clearSearch()"
+                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                }
+              </div>
+
+              <!-- View Mode Switcher (Matching Skills Indigo Active Pill) -->
+              <div class="inline-flex items-center gap-1 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                <button
+                  type="button"
+                  (click)="setViewMode('grid')"
+                  [title]="isKhmer() ? 'ទម្រង់ក្រឡា (Grid)' : 'Grid View'"
+                  [attr.aria-label]="isKhmer() ? 'ទម្រង់ក្រឡា (Grid)' : 'Grid View'"
+                  class="p-1.5 rounded-xl transition-all cursor-pointer"
+                  [ngClass]="{
+                    'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': viewMode() === 'grid',
+                    'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': viewMode() !== 'grid'
+                  }"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  (click)="setViewMode('list')"
+                  [title]="isKhmer() ? 'ទម្រង់បញ្ជី (List)' : 'List View'"
+                  [attr.aria-label]="isKhmer() ? 'ទម្រង់បញ្ជី (List)' : 'List View'"
+                  class="p-1.5 rounded-xl transition-all cursor-pointer"
+                  [ngClass]="{
+                    'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': viewMode() === 'list',
+                    'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': viewMode() !== 'list'
+                  }"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -530,6 +568,16 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   public setViewMode(mode: ProjectViewMode): void {
     this.viewMode.set(mode);
     this.updateUrlParams();
+  }
+
+  public getCategoryIconType(slug?: string, nameEn?: string): 'web' | 'mobile' | 'ai' | 'system' | 'cloud' | 'code' {
+    const key = `${slug || ''} ${nameEn || ''}`.toLowerCase();
+    if (key.includes('web') || key.includes('front')) return 'web';
+    if (key.includes('mobile') || key.includes('ios') || key.includes('android')) return 'mobile';
+    if (key.includes('ai') || key.includes('ml') || key.includes('machine')) return 'ai';
+    if (key.includes('system') || key.includes('arch') || key.includes('back')) return 'system';
+    if (key.includes('cloud') || key.includes('devops') || key.includes('infra')) return 'cloud';
+    return 'code';
   }
 
   public loadCategories(): void {

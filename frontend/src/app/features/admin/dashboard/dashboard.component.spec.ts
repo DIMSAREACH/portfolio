@@ -194,4 +194,40 @@ describe('DashboardComponent', () => {
     expect(hrefs).toContain('/admin/skills');
     expect(hrefs).not.toContain('/admin/blog');
   });
+
+  it('should render top viewed projects analytics and compute progress percentages', () => {
+    const statsWithViews: DashboardStats = {
+      ...mockStats,
+      totalProjectViews: 320,
+      topProjects: [
+        {
+          _id: 'p1',
+          title: { en: 'AI Traffic System', kh: 'AI Traffic' },
+          slug: 'ai-traffic',
+          viewCount: 200,
+          status: 'published',
+        },
+        {
+          _id: 'p2',
+          title: { en: 'Portfolio App', kh: 'Portfolio' },
+          slug: 'portfolio-app',
+          viewCount: 120,
+          status: 'published',
+        },
+      ],
+    };
+
+    portfolioServiceMock.getDashboardStats.mockReturnValue(
+      of({ success: true, message: 'ok', data: statsWithViews }),
+    );
+    component.loadStats();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Top Viewed Projects');
+    expect(compiled.textContent).toContain('AI Traffic System');
+    expect(compiled.textContent).toContain('200 views');
+    expect(component.getProjectViewPercent(200, statsWithViews.topProjects!)).toBe(100);
+    expect(component.getProjectViewPercent(100, statsWithViews.topProjects!)).toBe(50);
+  });
 });

@@ -1,14 +1,13 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { PortfolioService } from '../../../../core/services/portfolio.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../../core/services/confirm-dialog.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { Skill } from '../../../../core/models';
 import { AdminDataTableComponent, TableColumn, SortEvent } from '../../shared';
-import { ConfirmDialogComponent } from '../../../../shared';
 
 @Component({
   selector: 'app-admin-skill-list',
@@ -73,7 +72,7 @@ export class SkillListComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   public readonly languageService = inject(LanguageService, { optional: true });
   public readonly isKhmer = computed(() => this.languageService?.isKhmer() ?? false);
   private syncSub?: Subscription;
@@ -112,10 +111,7 @@ export class SkillListComponent implements OnInit, OnDestroy {
       formatter: (_val, row: Record<string, unknown>) => {
         const cat = row['category'] as { en?: string; kh?: string } | undefined;
         if (!cat) return 'Uncategorized';
-        if (cat.en && cat.kh && cat.en !== cat.kh) {
-          return `${cat.en} / ${cat.kh}`;
-        }
-        return cat.en || cat.kh || 'Uncategorized';
+        return cat.en || 'Uncategorized';
       },
     },
     {
@@ -252,17 +248,15 @@ export class SkillListComponent implements OnInit, OnDestroy {
     const skill = row as unknown as Skill;
     const name = skill.name || 'this skill';
 
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
+    this.confirmDialog
+      .confirm({
         title: 'Delete Skill',
         message: `Are you sure you want to permanently delete "${name}"? This will remove it from your public portfolio.`,
         confirmText: 'Yes, Delete',
         cancelText: 'Cancel',
         isDestructive: true,
-      },
-    });
-
-    dialogRef?.afterClosed()?.subscribe((confirmed: boolean) => {
+      })
+      .subscribe((confirmed: boolean) => {
       if (confirmed && id) {
         this.confirmDelete(id);
       }

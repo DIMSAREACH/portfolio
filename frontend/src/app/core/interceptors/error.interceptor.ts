@@ -11,8 +11,13 @@ import { BehaviorSubject, Observable, catchError, filter, switchMap, take, throw
 import { AuthService } from '../services/auth.service';
 import { NotificationService } from '../services/notification.service';
 
+type RefreshState =
+  | { status: 'pending' }
+  | { status: 'token'; token: string }
+  | { status: 'failed'; error: unknown };
+
 let isRefreshing = false;
-const refreshTokenSubject = new BehaviorSubject<string | null>(null);
+const refreshTokenSubject = new BehaviorSubject<RefreshState>({ status: 'pending' });
 
 /**
  * Functional HTTP Error Interceptor
@@ -85,14 +90,14 @@ function handle401Error(
 ): Observable<HttpEvent<unknown>> {
   if (!isRefreshing) {
     isRefreshing = true;
-    refreshTokenSubject.next(null);
+    refreshTokenSubject.next({ status: 'pending' });
 
     return authService.refreshToken().pipe(
       switchMap((response) => {
         isRefreshing = false;
         const newToken = response?.data?.accessToken;
         if (newToken) {
-          refreshTokenSubject.next(newToken);
+          refreshTokenSubject.next({ status: 'token', token: newToken });
           const clonedReq = req.clone({
             setHeaders: {
               Authorization: `Bearer ${newToken}`,
@@ -101,13 +106,15 @@ function handle401Error(
           return next(clonedReq);
         }
 
+        const missingTokenError = new Error('Failed to obtain new access token');
+        refreshTokenSubject.next({ status: 'failed', error: missingTokenError });
         authService.clearSession();
         redirectToLogin(router);
-        return throwError(() => new Error('Failed to obtain new access token'));
+        return throwError(() => missingTokenError);
       }),
       catchError((refreshError) => {
         isRefreshing = false;
-        refreshTokenSubject.next(null);
+        refreshTokenSubject.next({ status: 'failed', error: refreshError });
         authService.clearSession();
         redirectToLogin(router);
         return throwError(() => refreshError);
@@ -115,14 +122,18 @@ function handle401Error(
     );
   }
 
-  // If already refreshing, wait for new token to emit from subject
+  // If already refreshing, wait for either a refreshed token or a failure notification
+  // so queued requests never hang indefinitely on refresh errors.
   return refreshTokenSubject.pipe(
-    filter((token): token is string => token !== null),
+    filter((state): state is Exclude<RefreshState, { status: 'pending' }> => state.status !== 'pending'),
     take(1),
-    switchMap((token) => {
+    switchMap((state) => {
+      if (state.status === 'failed') {
+        return throwError(() => state.error);
+      }
       const clonedReq = req.clone({
         setHeaders: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${state.token}`,
         },
       });
       return next(clonedReq);

@@ -10,6 +10,7 @@ export interface AccessTokenPayload {
 
 export interface RefreshTokenPayload {
   userId: string;
+  tokenVersion?: number;
   iat?: number;
   exp?: number;
 }
@@ -22,6 +23,7 @@ export interface RefreshTokenPayload {
 export function generateAccessToken(userId: string, role: string): string {
   const payload: AccessTokenPayload = { userId, role };
   const signOptions: SignOptions = {
+    algorithm: 'HS256',
     expiresIn: config.JWT_ACCESS_EXPIRATION as unknown as SignOptions['expiresIn'],
   };
 
@@ -31,10 +33,12 @@ export function generateAccessToken(userId: string, role: string): string {
 /**
  * Generate a long-lived JWT refresh token
  * @param userId User MongoDB ID
+ * @param tokenVersion User session version for server-side revocation
  */
-export function generateRefreshToken(userId: string): string {
-  const payload: RefreshTokenPayload = { userId };
+export function generateRefreshToken(userId: string, tokenVersion = 0): string {
+  const payload: RefreshTokenPayload = { userId, tokenVersion };
   const signOptions: SignOptions = {
+    algorithm: 'HS256',
     expiresIn: config.JWT_REFRESH_EXPIRATION as unknown as SignOptions['expiresIn'],
   };
 
@@ -47,7 +51,9 @@ export function generateRefreshToken(userId: string): string {
  * @throws JsonWebTokenError | TokenExpiredError
  */
 export function verifyAccessToken(token: string): AccessTokenPayload {
-  return jwt.verify(token, config.JWT_SECRET) as AccessTokenPayload;
+  return jwt.verify(token, config.JWT_SECRET, {
+    algorithms: ['HS256'],
+  }) as AccessTokenPayload;
 }
 
 /**
@@ -56,7 +62,9 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
  * @throws JsonWebTokenError | TokenExpiredError
  */
 export function verifyRefreshToken(token: string): RefreshTokenPayload {
-  return jwt.verify(token, config.JWT_REFRESH_SECRET) as RefreshTokenPayload;
+  return jwt.verify(token, config.JWT_REFRESH_SECRET, {
+    algorithms: ['HS256'],
+  }) as RefreshTokenPayload;
 }
 
 export default {

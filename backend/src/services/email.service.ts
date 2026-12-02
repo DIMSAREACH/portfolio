@@ -67,8 +67,25 @@ export class EmailService {
    * Never throws — logs errors and returns an EmailResult object.
    */
   async sendEmail(options: SendEmailOptions): Promise<EmailResult> {
+    const isPlaceholder = (val?: string): boolean =>
+      !val ||
+      /x{4,}|^your[-_]|your-email|app-password|<.+>/i.test(val.trim());
+
+    const hasResend = !isPlaceholder(config.RESEND_API_KEY);
+    const hasSmtp =
+      config.NODE_ENV === 'test' ||
+      (!isPlaceholder(config.EMAIL_USER) && !isPlaceholder(config.EMAIL_PASS));
+
+    if (!hasResend && !hasSmtp) {
+      logger.warn('Email delivery skipped: no email provider configured', {
+        to: options.to,
+        subject: options.subject,
+      });
+      return { success: false, skipped: true, error: 'Email provider not configured' };
+    }
+
     try {
-      if (config.RESEND_API_KEY) {
+      if (hasResend) {
         const fromAddress = options.from && !options.from.includes('localhost') && !options.from.includes('example.com')
           ? options.from
           : 'Portfolio Notification <onboarding@resend.dev>';

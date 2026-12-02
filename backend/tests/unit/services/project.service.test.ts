@@ -321,6 +321,32 @@ describe('ProjectService', () => {
       expect(instance.title.en).toBe('Updated Title');
       expect(result).toBeDefined();
     });
+
+    it('should delete removed screenshots and replaced mainImage URL when updated via DTO', async () => {
+      const instance: any = {
+        ...mockProjectInstance,
+        mainImage: 'https://res.cloudinary.com/demo/image/upload/v1/portfolio/projects/old_main.webp',
+        screenshots: [
+          'https://res.cloudinary.com/demo/image/upload/v1/portfolio/projects/keep.webp',
+          '/api/v1/uploads/portfolio/projects/removed.webp',
+        ],
+        save: jest.fn().mockImplementation(() => Promise.resolve(instance)),
+        populate: jest.fn().mockImplementation(() => Promise.resolve(instance)),
+      };
+      jest.spyOn(Project, 'findById').mockResolvedValue(instance as any);
+      const deleteFileSpy = jest.spyOn(cloudinaryService, 'deleteFile').mockResolvedValue({
+        result: 'ok',
+      });
+
+      await projectService.update(dummyProjectId, {
+        mainImage: 'https://res.cloudinary.com/demo/image/upload/v1/portfolio/projects/new_main.webp',
+        screenshots: ['https://res.cloudinary.com/demo/image/upload/v1/portfolio/projects/keep.webp'],
+      });
+
+      expect(deleteFileSpy).toHaveBeenCalledWith('portfolio/projects/old_main');
+      expect(deleteFileSpy).toHaveBeenCalledWith('local:portfolio/projects/removed.webp');
+      expect(deleteFileSpy).not.toHaveBeenCalledWith('portfolio/projects/keep');
+    });
   });
 
   describe('delete', () => {

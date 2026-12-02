@@ -10,6 +10,7 @@ import { Education } from '../../../core/models';
 import {
   SkeletonLoaderComponent,
   LocalizePipe,
+  Tilt3dDirective,
 } from '../../../shared';
 
 import { AnimateOnScrollModule } from 'primeng/animateonscroll';
@@ -35,6 +36,7 @@ export interface EducationCascadeItem {
     SkeletonLoaderComponent,
     LocalizePipe,
     AnimateOnScrollModule,
+    Tilt3dDirective,
   ],
   template: `
     <div class="relative py-12 md:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
@@ -69,7 +71,7 @@ export interface EducationCascadeItem {
         <!-- Quick Summary Cards (Pure Academic Snapshot) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-1 w-full">
           <!-- Stat 1: Current Status -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 hover:border-emerald-300 dark:hover:border-emerald-700/70">
             <div>
               <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -85,7 +87,7 @@ export interface EducationCascadeItem {
           </div>
 
           <!-- Stat 2: Major / Field -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 hover:border-indigo-300 dark:hover:border-indigo-700/70">
             <div>
               <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,7 +105,7 @@ export interface EducationCascadeItem {
           </div>
 
           <!-- Stat 3: Leadership & Honors -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 hover:border-amber-300 dark:hover:border-amber-700/70">
             <div>
               <div class="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -121,7 +123,7 @@ export interface EducationCascadeItem {
           </div>
 
           <!-- Stat 4: Academic Levels -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3.5 sm:p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-2 hover:border-purple-300 dark:hover:border-purple-700/70">
             <div>
               <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -140,29 +142,33 @@ export interface EducationCascadeItem {
         </div>
       </header>
 
-      <!-- Clean Filter & Instant Search Bar -->
+      <!-- Unified Filter & Instant Search Bar Matching Skills & Projects -->
       <section class="space-y-4 animate-fade-in-up delay-150">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-2 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/60 backdrop-blur-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <!-- Segmented Filter Pills (Desktop >= 1024px) -->
-          <div class="hidden lg:flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Education Categories">
+          <div
+            class="hidden lg:inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+            role="tablist"
+            aria-label="Education Categories"
+          >
             @for (tab of categoryOptions; track tab.value) {
               <button
                 type="button"
                 role="tab"
                 [attr.aria-selected]="selectedCategory() === tab.value"
                 (click)="setCategory(tab.value)"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
+                class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
                 [ngClass]="{
-                  'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/90 dark:border-slate-700 font-bold': selectedCategory() === tab.value,
-                  'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 border border-transparent': selectedCategory() !== tab.value
+                  'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': selectedCategory() === tab.value,
+                  'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': selectedCategory() !== tab.value
                 }"
               >
                 <span>{{ isKhmer() ? tab.labelKh : tab.labelEn }}</span>
                 <span
-                  class="px-1.5 py-0.5 rounded-full text-[11px] font-bold"
+                  class="px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors"
                   [ngClass]="{
-                    'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300': selectedCategory() === tab.value,
-                    'bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-400': selectedCategory() !== tab.value
+                    'bg-white/20 text-white': selectedCategory() === tab.value,
+                    'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-slate-600 group-hover:text-slate-900 dark:group-hover:text-white': selectedCategory() !== tab.value
                   }"
                 >
                   {{ getTabCount(tab.value) }}
@@ -202,13 +208,13 @@ export interface EducationCascadeItem {
               [value]="searchQuery()"
               (input)="onSearchInput($event)"
               [placeholder]="isKhmer() ? 'ស្វែងរកសាកលវិទ្យាល័យ ជំនាញ ឬសកម្មភាព...' : 'Search institution, major, activities...'"
-              class="w-full pl-10 pr-9 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all shadow-2xs"
+              class="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs sm:text-sm bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:bg-white dark:focus:bg-slate-900 transition-all shadow-2xs"
             />
             @if (searchQuery()) {
               <button
                 type="button"
                 (click)="clearSearch()"
-                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 aria-label="Clear search"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

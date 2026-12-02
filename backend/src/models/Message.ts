@@ -9,6 +9,8 @@ export interface IMessage extends Document {
   isArchived: boolean;
   readAt?: Date;
   ipAddress?: string;
+  emailDeliveryStatus?: 'pending' | 'sent' | 'failed' | 'disabled';
+  emailDeliveryError?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -55,6 +57,15 @@ export const messageSchema = new Schema<IMessage>(
       type: Date,
     },
     ipAddress: {
+      type: String,
+      trim: true,
+    },
+    emailDeliveryStatus: {
+      type: String,
+      enum: ['pending', 'sent', 'failed', 'disabled'],
+      default: 'pending',
+    },
+    emailDeliveryError: {
       type: String,
       trim: true,
     },

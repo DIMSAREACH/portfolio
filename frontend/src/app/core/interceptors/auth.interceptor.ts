@@ -19,19 +19,26 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     });
   }
 
-  // Attach Authorization header if access token exists in memory and header isn't already present
-  const headersToAdd: Record<string, string> = {
-    'Cache-Control': 'no-cache',
-    Pragma: 'no-cache',
-  };
+  // Only disable HTTP caching on authenticated/admin routes so public GET endpoints
+  // can benefit from browser/CDN caching and avoid unnecessary CORS preflight requests.
+  const isPrivateRoute = req.url.includes('/admin') || req.url.includes('/auth');
+  const headersToAdd: Record<string, string> = {};
 
+  if (isPrivateRoute) {
+    headersToAdd['Cache-Control'] = 'no-cache';
+    headersToAdd['Pragma'] = 'no-cache';
+  }
+
+  // Attach Authorization header if access token exists in memory and header isn't already present
   if (token && !modifiedReq.headers.has('Authorization')) {
     headersToAdd['Authorization'] = `Bearer ${token}`;
   }
 
-  modifiedReq = modifiedReq.clone({
-    setHeaders: headersToAdd,
-  });
+  if (Object.keys(headersToAdd).length > 0) {
+    modifiedReq = modifiedReq.clone({
+      setHeaders: headersToAdd,
+    });
+  }
 
   return next(modifiedReq);
 };

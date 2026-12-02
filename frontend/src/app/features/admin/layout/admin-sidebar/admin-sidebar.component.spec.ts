@@ -36,10 +36,10 @@ describe('AdminSidebarComponent', () => {
 
   it('should render active navigation items with Categories and Achievements aligned', () => {
     const totalItems = component.navGroups.reduce((acc, g) => acc + g.items.length, 0);
-    expect(totalItems).toBe(13);
+    expect(totalItems).toBe(12);
 
     const links = fixture.nativeElement.querySelectorAll('nav a');
-    expect(links.length).toBe(13);
+    expect(links.length).toBe(12);
   });
 
   it('should include key sections like Dashboard, Projects, Categories, Achievements, Messages, and Settings', () => {
@@ -53,6 +53,7 @@ describe('AdminSidebarComponent', () => {
     expect(compiled.textContent).toContain('Achievements');
     expect(compiled.textContent).not.toContain('Blog Management');
     expect(compiled.textContent).not.toContain('Blog Posts');
+    expect(compiled.textContent).not.toContain('Media');
     expect(compiled.textContent).toContain('Messages');
     expect(compiled.textContent).toContain('Settings');
   });

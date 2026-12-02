@@ -1,12 +1,11 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { Media } from '../../../core/models';
-import { ConfirmDialogComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-media-list',
@@ -194,7 +193,7 @@ import { ConfirmDialogComponent } from '../../../shared';
 export class MediaListComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly notificationService = inject(NotificationService);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private syncSub?: Subscription;
 
   public readonly mediaItems = signal<Media[]>([]);
@@ -277,17 +276,15 @@ export class MediaListComponent implements OnInit, OnDestroy {
   }
 
   public onDelete(item: Media): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
+    this.confirmDialog
+      .confirm({
         title: 'Delete Media Asset',
         message: `Are you sure you want to permanently delete "${item.fileName}" from Cloudinary?`,
         confirmText: 'Yes, Delete',
         cancelText: 'Cancel',
         isDestructive: true,
-      },
-    });
-
-    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      })
+      .subscribe((confirmed: boolean) => {
       if (confirmed) {
         this.portfolioService.deleteAdminMedia(item._id).subscribe({
           next: () => {

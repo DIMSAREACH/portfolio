@@ -30,13 +30,11 @@ export const updateSettingsValidator: ValidationChain[] = [
 
   sanitizeBilingual('siteDescription'),
   body('siteDescription.en')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
-    .notEmpty()
-    .withMessage('English site description cannot be empty')
     .isLength({ max: 300 }),
   body('siteDescription.kh')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
     .isLength({ max: 300 }),
 

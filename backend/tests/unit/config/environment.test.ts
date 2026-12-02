@@ -84,6 +84,26 @@ describe('Environment Configuration Module', () => {
     );
   });
 
+  it('should throw security error in production mode when secrets are under 32 chars or identical', () => {
+    expect(() =>
+      loadConfig({
+        ...validMockEnv,
+        NODE_ENV: 'production',
+        JWT_SECRET: 'short-secret',
+        JWT_REFRESH_SECRET: 'c679a0293db27a81389c9213bc5412cf88c7d853e3518a2d',
+      }),
+    ).toThrow(/SECURITY VIOLATION/);
+
+    expect(() =>
+      loadConfig({
+        ...validMockEnv,
+        NODE_ENV: 'production',
+        JWT_SECRET: 'c679a0293db27a81389c9213bc5412cf88c7d853e3518a2d',
+        JWT_REFRESH_SECRET: 'c679a0293db27a81389c9213bc5412cf88c7d853e3518a2d',
+      }),
+    ).toThrow(/SECURITY VIOLATION: JWT_SECRET and JWT_REFRESH_SECRET must be distinct/);
+  });
+
   it('should succeed in production mode when strong secrets are provided', () => {
     const prodEnvWithStrongSecrets: NodeJS.ProcessEnv = {
       ...validMockEnv,

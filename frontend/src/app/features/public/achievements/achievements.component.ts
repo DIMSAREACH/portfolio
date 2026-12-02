@@ -16,6 +16,7 @@ import {
   SkeletonLoaderComponent,
   EmptyStateComponent,
   LocalizePipe,
+  Tilt3dDirective,
 } from '../../../shared';
 import { AnimateOnScrollModule } from 'primeng/animateonscroll';
 
@@ -43,6 +44,7 @@ export interface AchievementCascadeItem {
     EmptyStateComponent,
     LocalizePipe,
     AnimateOnScrollModule,
+    Tilt3dDirective,
   ],
   template: `
     <div class="relative py-8 sm:py-12 md:py-16 lg:py-20 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 sm:space-y-10 md:space-y-12 overflow-hidden">
@@ -75,7 +77,7 @@ export interface AchievementCascadeItem {
         <!-- 4-Card Quick Snapshot Strip (Optimized for Phone 2-Col and Tablet/Desktop 4-Col) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 pt-1 w-full">
           <!-- Stat 1: Total Credentials -->
-          <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-1.5 sm:gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700 min-w-0">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-1.5 sm:gap-2 hover:border-indigo-300 dark:hover:border-indigo-700/70 min-w-0">
             <div>
               <div class="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -93,7 +95,7 @@ export interface AchievementCascadeItem {
           </div>
 
           <!-- Stat 2: Technical Certifications -->
-          <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-1.5 sm:gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700 min-w-0">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-1.5 sm:gap-2 hover:border-blue-300 dark:hover:border-blue-700/70 min-w-0">
             <div>
               <div class="text-[11px] sm:text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 sm:gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -111,7 +113,7 @@ export interface AchievementCascadeItem {
           </div>
 
           <!-- Stat 3: Honors & Awards -->
-          <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-1.5 sm:gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700 min-w-0">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-1.5 sm:gap-2 hover:border-amber-300 dark:hover:border-amber-700/70 min-w-0">
             <div>
               <div class="text-[11px] sm:text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1 sm:gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -129,7 +131,7 @@ export interface AchievementCascadeItem {
           </div>
 
           <!-- Stat 4: Key Milestones -->
-          <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-1.5 sm:gap-2 transition-all hover:border-slate-300 dark:hover:border-slate-700 min-w-0">
+          <div appTilt3d [tiltMaxAngle]="4" [tiltScale]="1.008" class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-2xs backdrop-blur-sm flex flex-col justify-between gap-1.5 sm:gap-2 hover:border-emerald-300 dark:hover:border-emerald-700/70 min-w-0">
             <div>
               <div class="text-[11px] sm:text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 sm:gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,25 +150,31 @@ export interface AchievementCascadeItem {
         </div>
       </header>
 
-      <!-- Unified Filter & Command Bar Section with Stagger Entrance -->
+      <!-- Unified Filter & Command Bar Section Matching Skills & Projects -->
       <section class="space-y-3 sm:space-y-4 animate-fade-in-up delay-150">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/60 backdrop-blur-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <!-- Primary Category Tabs (Desktop >= 1024px) -->
-          <div class="hidden lg:flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Achievement Categories">
+          <div
+            class="hidden lg:inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+            role="tablist"
+            aria-label="Achievement Categories"
+          >
             <button
               type="button"
               role="tab"
               [attr.aria-selected]="selectedType() === 'all'"
               (click)="onTypeSelect('all')"
-              class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0 cursor-pointer"
+              class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
               [ngClass]="{
-                'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/90 dark:border-slate-700 font-bold': selectedType() === 'all',
-                'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 border border-transparent': selectedType() !== 'all'
+                'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': selectedType() === 'all',
+                'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': selectedType() !== 'all'
               }"
             >
               <span>{{ isKhmer() ? 'ទាំងអស់' : 'All Items' }}</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                [ngClass]="selectedType() === 'all' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-400'">
+              <span
+                class="px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors"
+                [ngClass]="selectedType() === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-slate-600'"
+              >
                 {{ totalCount() }}
               </span>
             </button>
@@ -176,15 +184,17 @@ export interface AchievementCascadeItem {
               role="tab"
               [attr.aria-selected]="selectedType() === 'certification'"
               (click)="onTypeSelect('certification')"
-              class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0 cursor-pointer"
+              class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
               [ngClass]="{
-                'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/90 dark:border-slate-700 font-bold': selectedType() === 'certification',
-                'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 border border-transparent': selectedType() !== 'certification'
+                'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': selectedType() === 'certification',
+                'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': selectedType() !== 'certification'
               }"
             >
               <span>{{ isKhmer() ? 'វិញ្ញាបនបត្រ' : 'Certifications' }}</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                [ngClass]="selectedType() === 'certification' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-400'">
+              <span
+                class="px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors"
+                [ngClass]="selectedType() === 'certification' ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-slate-600'"
+              >
                 {{ certificationsCount() }}
               </span>
             </button>
@@ -194,15 +204,17 @@ export interface AchievementCascadeItem {
               role="tab"
               [attr.aria-selected]="selectedType() === 'award'"
               (click)="onTypeSelect('award')"
-              class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0 cursor-pointer"
+              class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
               [ngClass]="{
-                'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/90 dark:border-slate-700 font-bold': selectedType() === 'award',
-                'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 border border-transparent': selectedType() !== 'award'
+                'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': selectedType() === 'award',
+                'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': selectedType() !== 'award'
               }"
             >
               <span>{{ isKhmer() ? 'ពានរង្វាន់' : 'Awards' }}</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                [ngClass]="selectedType() === 'award' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-400'">
+              <span
+                class="px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors"
+                [ngClass]="selectedType() === 'award' ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-slate-600'"
+              >
                 {{ awardsCount() }}
               </span>
             </button>
@@ -212,15 +224,17 @@ export interface AchievementCascadeItem {
               role="tab"
               [attr.aria-selected]="selectedType() === 'achievement'"
               (click)="onTypeSelect('achievement')"
-              class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0 cursor-pointer"
+              class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
               [ngClass]="{
-                'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/90 dark:border-slate-700 font-bold': selectedType() === 'achievement',
-                'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 border border-transparent': selectedType() !== 'achievement'
+                'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25': selectedType() === 'achievement',
+                'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-700/60': selectedType() !== 'achievement'
               }"
             >
               <span>{{ isKhmer() ? 'សមិទ្ធផល' : 'Milestones' }}</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                [ngClass]="selectedType() === 'achievement' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-400'">
+              <span
+                class="px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors"
+                [ngClass]="selectedType() === 'achievement' ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-slate-600'"
+              >
                 {{ achievementsCount() }}
               </span>
             </button>
@@ -249,7 +263,7 @@ export interface AchievementCascadeItem {
           <div class="flex items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
             <!-- Search Input -->
             <div class="relative flex-1 lg:w-72">
-              <div class="absolute inset-y-0 left-0 pl-3 sm:pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -259,13 +273,13 @@ export interface AchievementCascadeItem {
                 [value]="searchQuery()"
                 (input)="onSearchInput($event)"
                 [placeholder]="isKhmer() ? 'ស្វែងរកវិញ្ញាបនបត្រ...' : 'Search credentials...'"
-                class="w-full pl-9 sm:pl-10 pr-8 sm:pr-9 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all shadow-2xs"
+                class="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs sm:text-sm bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:bg-white dark:focus:bg-slate-900 transition-all shadow-2xs"
               />
               @if (searchQuery()) {
                 <button
                   type="button"
                   (click)="clearSearch()"
-                  class="absolute inset-y-0 right-0 pr-2.5 sm:pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   aria-label="Clear search"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

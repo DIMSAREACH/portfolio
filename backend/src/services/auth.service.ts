@@ -6,7 +6,6 @@ import config from '../config/environment';
 import logger from '../utils/logger';
 import emailService from './email.service';
 import { UnauthorizedError, NotFoundError, BadRequestError } from '../utils/AppError';
-import { verifyFirebaseIdToken } from '../config/firebase';
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -54,72 +53,12 @@ export class AuthService {
 
     const userId = user._id.toString();
     const accessToken = generateAccessToken(userId, user.role);
-    const refreshToken = generateRefreshToken(userId);
+    const refreshToken = generateRefreshToken(userId, user.tokenVersion ?? 0);
 
     await this.ensureUserAvatar(user);
 
     user.lastLogin = new Date();
     await user.save();
-
-    return {
-      user: sanitizeUser(user),
-      accessToken,
-      refreshToken,
-    };
-  }
-
-  /**
-   * Authenticate user with verified Firebase ID token
-   */
-  async loginWithFirebase(idToken: string): Promise<LoginResult> {
-    const decodedToken = await verifyFirebaseIdToken(idToken);
-    const email = decodedToken.email?.toLowerCase().trim();
-
-    if (!email) {
-      throw new BadRequestError('Firebase account does not have an associated email address');
-    }
-
-    let user = await User.findOne({ email });
-
-    if (!user) {
-      // Check if this is the initial admin or if user table is empty
-      const userCount = await User.countDocuments();
-      if (userCount === 0) {
-        user = await User.create({
-          email,
-          fullName: decodedToken.name || 'Admin',
-          password: Math.random().toString(36).slice(-10) + 'A1!random',
-          role: 'admin',
-          avatar: decodedToken.picture,
-          firebaseUid: decodedToken.uid,
-          isActive: true,
-        });
-      } else {
-        throw new UnauthorizedError(
-          `User with email ${email} is not authorized as an administrator`,
-        );
-      }
-    } else {
-      if (!user.isActive) {
-        throw new UnauthorizedError('User account is inactive');
-      }
-
-      if (!user.firebaseUid) {
-        user.firebaseUid = decodedToken.uid;
-      }
-      if (!user.avatar && decodedToken.picture) {
-        user.avatar = decodedToken.picture;
-      }
-    }
-
-    await this.ensureUserAvatar(user);
-
-    user.lastLogin = new Date();
-    await user.save();
-
-    const userId = user._id.toString();
-    const accessToken = generateAccessToken(userId, user.role);
-    const refreshToken = generateRefreshToken(userId);
 
     return {
       user: sanitizeUser(user),
@@ -165,12 +104,30 @@ export class AuthService {
       throw new UnauthorizedError('Invalid or expired refresh token');
     }
 
+    const expectedVersion = user.tokenVersion ?? 0;
+    if ((payload.tokenVersion ?? 0) !== expectedVersion) {
+      throw new UnauthorizedError('Invalid or expired refresh token');
+    }
+
     await this.ensureUserAvatar(user);
 
     const accessToken = generateAccessToken(user._id.toString(), user.role);
-    const newRefreshToken = generateRefreshToken(user._id.toString());
+    const newRefreshToken = generateRefreshToken(user._id.toString(), expectedVersion);
 
     return { accessToken, refreshToken: newRefreshToken, user: sanitizeUser(user) };
+  }
+
+  /**
+   * Revoke all active refresh tokens for a user by incrementing tokenVersion
+   */
+  async revokeRefreshTokens(userId: string): Promise<void> {
+    const user = await User.findById(userId);
+    if (!user) {
+      return;
+    }
+
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+    await user.save();
   }
 
   /**
@@ -206,6 +163,7 @@ export class AuthService {
     }
 
     user.password = newPassword;
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await user.save();
   }
 
@@ -290,6 +248,7 @@ export class AuthService {
     user.password = newPassword;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await user.save();
 
     logger.info(`Password reset successfully for user: ${user.email}`);

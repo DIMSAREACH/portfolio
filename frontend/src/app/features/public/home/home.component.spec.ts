@@ -337,4 +337,9 @@ describe('HomeComponent', () => {
     component.skills.set([mockSkills.data[0]]);
     expect(component.metricsSkills()).toBe('1+');
   });
+
+  it('should return empty filteredSocialLinks when socialLinks are removed in admin', () => {
+    component.socialLinks.set([]);
+    expect(component.filteredSocialLinks()).toEqual([]);
+  });
 });

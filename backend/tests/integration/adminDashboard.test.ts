@@ -38,6 +38,15 @@ describe('Admin Dashboard Stats API Integration Tests (/api/v1/admin/dashboard/s
       };
       jest.spyOn(Message, 'find').mockReturnValue(mockMessageQuery as any);
 
+      jest.spyOn(Project, 'aggregate').mockResolvedValue([{ totalViews: 150 }] as any);
+      const mockTopProjectsQuery = {
+        select: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockImplementation(() => Promise.resolve([])),
+      };
+      jest.spyOn(Project, 'find').mockReturnValue(mockTopProjectsQuery as any);
+
       const res = await request(app)
         .get('/api/v1/admin/dashboard/stats')
         .set('Authorization', `Bearer ${dummyAdminToken}`);
@@ -47,6 +56,7 @@ describe('Admin Dashboard Stats API Integration Tests (/api/v1/admin/dashboard/s
       expect(res.body.data).toBeDefined();
       expect(res.body.data.totalProjects).toBe(12);
       expect(res.body.data.cvDownloads).toBe(99);
+      expect(res.body.data.totalProjectViews).toBe(150);
     });
 
     it('should reject unauthenticated request with 401', async () => {
@@ -83,6 +93,15 @@ describe('Admin Dashboard Stats API Integration Tests (/api/v1/admin/dashboard/s
         limit: jest.fn().mockImplementation(() => Promise.resolve([])),
       };
       jest.spyOn(Message, 'find').mockReturnValue(mockMessageQuery as any);
+
+      jest.spyOn(Project, 'aggregate').mockResolvedValue([] as any);
+      const mockTopProjectsQuery = {
+        select: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockImplementation(() => Promise.resolve([])),
+      };
+      jest.spyOn(Project, 'find').mockReturnValue(mockTopProjectsQuery as any);
 
       const res = await request(app)
         .get('/api/v1/admin/stats')

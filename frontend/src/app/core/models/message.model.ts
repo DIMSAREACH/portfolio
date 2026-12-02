@@ -13,6 +13,8 @@ export interface Message {
   isArchived: boolean;
   readAt?: string | Date;
   ipAddress?: string;
+  emailDeliveryStatus?: 'pending' | 'sent' | 'failed' | 'disabled';
+  emailDeliveryError?: string;
   createdAt: string | Date;
   updatedAt: string | Date;
 }

@@ -1,4 +1,4 @@
-import { describe, it, expect, jest, beforeEach } from '@jest/globals';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 import { EmailService, escapeHtml } from '../../../src/services/email.service';
 import settingsService from '../../../src/services/settings.service';
 import config from '../../../src/config/environment';
@@ -13,9 +13,13 @@ jest.mock('../../../src/utils/logger', () => ({
 describe('EmailService', () => {
   let mockTransporter: any;
   let emailService: EmailService;
+  const originalResendApiKey = config.RESEND_API_KEY;
+  const originalFetch = global.fetch;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // Isolate SMTP unit tests from any live RESEND_API_KEY in local .env
+    config.RESEND_API_KEY = '';
 
     mockTransporter = {
       sendMail: (jest.fn() as any).mockResolvedValue({
@@ -25,6 +29,11 @@ describe('EmailService', () => {
     };
 
     emailService = new EmailService(mockTransporter);
+  });
+
+  afterEach(() => {
+    config.RESEND_API_KEY = originalResendApiKey;
+    global.fetch = originalFetch;
   });
 
   describe('escapeHtml', () => {
@@ -153,7 +162,7 @@ describe('EmailService', () => {
       const result = await emailService.sendContactNotification(sampleMessage);
 
       expect(result.success).toBe(true);
-      const expectedTo = config.EMAIL_USER || 'admin@portfolio.dev';
+      const expectedTo = config.EMAIL_USER || 'dimsareach009@gmail.com';
       expect(mockTransporter.sendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: expectedTo,
@@ -236,6 +245,52 @@ describe('EmailService', () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toBe('Delivery failed');
+    });
+  });
+
+  describe('Resend HTTP API transport', () => {
+    it('should send email via Resend HTTP API when RESEND_API_KEY is configured', async () => {
+      config.RESEND_API_KEY = 're_test_valid_api_key_123456';
+      const mockFetch = jest.fn() as any;
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({ id: 'resend-msg-999' }),
+      });
+      global.fetch = mockFetch;
+
+      const result = await emailService.sendEmail({
+        to: 'recipient@example.com',
+        subject: 'Resend Test',
+        html: '<p>Hello via Resend</p>',
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.messageId).toBe('resend-msg-999');
+      expect(mockFetch).toHaveBeenCalledWith(
+        'https://api.resend.com/emails',
+        expect.objectContaining({ method: 'POST' }),
+      );
+      expect(mockTransporter.sendMail).not.toHaveBeenCalled();
+    });
+
+    it('should return error result gracefully when Resend API responds with non-OK status', async () => {
+      config.RESEND_API_KEY = 're_test_valid_api_key_123456';
+      const mockFetch = jest.fn() as any;
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status: 422,
+        text: async () => 'Invalid recipient',
+      });
+      global.fetch = mockFetch;
+
+      const result = await emailService.sendEmail({
+        to: 'bad@example.com',
+        subject: 'Resend Failure Test',
+        text: 'Hello',
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Resend API error (422)');
     });
   });
 });

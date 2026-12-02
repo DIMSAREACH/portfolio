@@ -37,8 +37,8 @@ export function isOriginAllowed(
 
   const cleanOrigin = origin.trim().replace(/\/$/, '').toLowerCase();
 
-  // 1. Exact match against configured origin whitelist
-  if (origins.includes(cleanOrigin) || origins.includes('*')) {
+  // 1. Exact match against configured origin whitelist (wildcard '*' is disallowed in production)
+  if (origins.includes(cleanOrigin) || (!isProduction && origins.includes('*'))) {
     return true;
   }
 
@@ -107,7 +107,7 @@ export function validateFileMagicBytes(buffer: Buffer, mimeType: string): boolea
     );
   }
 
-  // Video types (MP4, WebM, QuickTime, MKV) - relaxed header check
+  // Video types (MP4, WebM, QuickTime, Ogg, MKV) - strict container magic byte verification
   if (mime.startsWith('video/')) {
     // WebM / MKV starts with 1A 45 DF A3 (EBML ID)
     if (
@@ -118,15 +118,55 @@ export function validateFileMagicBytes(buffer: Buffer, mimeType: string): boolea
     ) {
       return true;
     }
-    // MP4 / MOV typically contains 'ftyp' at bytes 4..7
+    // Ogg container starts with 'OggS'
+    if (
+      buffer[0] === 0x4f &&
+      buffer[1] === 0x67 &&
+      buffer[2] === 0x67 &&
+      buffer[3] === 0x53
+    ) {
+      return true;
+    }
+    // MP4 / MOV typically contains 'ftyp', 'moov', 'wide', or 'free' at bytes 4..7
     if (buffer.length >= 8) {
       const box = buffer.subarray(4, 8).toString('ascii');
-      if (box === 'ftyp' || box === 'moov') {
+      if (box === 'ftyp' || box === 'moov' || box === 'wide' || box === 'free') {
         return true;
       }
     }
-    return true; // Allow video streams that don't have standard leading boxes
+    return false;
   }
 
   return false;
+}
+
+/**
+ * Recursively strips MongoDB operator keys (starting with '$' or containing '.')
+ * in-place to prevent NoSQL operator injection while preserving Express 5 read-only descriptors.
+ */
+export function stripMongoOperators<T>(value: T): T {
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      value[i] = stripMongoOperators(value[i]);
+    }
+    return value;
+  }
+
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    !(value instanceof Date) &&
+    !Buffer.isBuffer(value)
+  ) {
+    const record = value as Record<string, unknown>;
+    for (const key of Object.keys(record)) {
+      if (key.startsWith('$') || key.includes('.')) {
+        delete record[key];
+      } else {
+        record[key] = stripMongoOperators(record[key]);
+      }
+    }
+  }
+
+  return value;
 }

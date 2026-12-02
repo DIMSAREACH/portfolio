@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { MatDialog } from '@angular/material/dialog';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { MessageListComponent } from './message-list.component';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { Message } from '../../../core/models';
 
 describe('MessageListComponent', () => {
@@ -20,8 +20,8 @@ describe('MessageListComponent', () => {
     showSuccess: ReturnType<typeof vi.fn>;
     showError: ReturnType<typeof vi.fn>;
   };
-  let dialogMock: {
-    open: ReturnType<typeof vi.fn>;
+  let confirmDialogMock: {
+    confirm: ReturnType<typeof vi.fn>;
   };
 
   const getMockMessages = (): Message[] => [
@@ -73,8 +73,8 @@ describe('MessageListComponent', () => {
       showError: vi.fn(),
     };
 
-    dialogMock = {
-      open: vi.fn(),
+    confirmDialogMock = {
+      confirm: vi.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -82,7 +82,7 @@ describe('MessageListComponent', () => {
       providers: [
         { provide: PortfolioService, useValue: portfolioServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
-        { provide: MatDialog, useValue: dialogMock },
+        { provide: ConfirmDialogService, useValue: confirmDialogMock },
       ],
     }).compileComponents();
 
@@ -126,13 +126,11 @@ describe('MessageListComponent', () => {
   });
 
   it('should delete message on confirmation', () => {
-    dialogMock.open.mockReturnValue({
-      afterClosed: () => of(true),
-    });
+    confirmDialogMock.confirm.mockReturnValue(of(true));
 
     component.onDelete(mockMessages[0]);
 
-    expect(dialogMock.open).toHaveBeenCalled();
+    expect(confirmDialogMock.confirm).toHaveBeenCalled();
     expect(portfolioServiceMock.deleteAdminMessage).toHaveBeenCalledWith('msg-1');
     expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Message deleted successfully.');
   });
@@ -141,5 +139,20 @@ describe('MessageListComponent', () => {
     portfolioServiceMock.getAdminMessages.mockReturnValue(throwError(() => new Error('Error')));
     component.loadMessages();
     expect(notificationServiceMock.showError).toHaveBeenCalledWith('Failed to load inquiries.');
+  });
+
+  it('should display email delivery failure badge and error details in modal', () => {
+    const failedMsg: Message = {
+      ...mockMessages[0],
+      emailDeliveryStatus: 'failed',
+      emailDeliveryError: 'SMTP 535 Authentication Failed',
+    };
+    component.messages.set([failedMsg]);
+    component.openDetail(failedMsg);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Alert Failed');
+    expect(compiled.textContent).toContain('SMTP 535 Authentication Failed');
   });
 });

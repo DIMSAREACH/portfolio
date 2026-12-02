@@ -1,14 +1,13 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { PortfolioService } from '../../../../core/services/portfolio.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../../core/services/confirm-dialog.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { Certification } from '../../../../core/models';
 import { AdminDataTableComponent, TableColumn, SortEvent } from '../../shared';
-import { ConfirmDialogComponent } from '../../../../shared';
 
 @Component({
   selector: 'app-admin-certification-list',
@@ -73,7 +72,7 @@ export class CertificationListComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   public readonly languageService = inject(LanguageService, { optional: true });
   public readonly isKhmer = computed(() => this.languageService?.isKhmer() ?? false);
   private syncSub?: Subscription;
@@ -275,17 +274,15 @@ export class CertificationListComponent implements OnInit, OnDestroy {
     const cert = row as unknown as Certification;
     const name = cert.name?.en || 'this certification';
 
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
+    this.confirmDialog
+      .confirm({
         title: 'Delete Certification',
         message: `Are you sure you want to permanently delete "${name}"? This action cannot be undone.`,
         confirmText: 'Yes, Delete',
         cancelText: 'Cancel',
         isDestructive: true,
-      },
-    });
-
-    dialogRef?.afterClosed()?.subscribe((confirmed: boolean) => {
+      })
+      .subscribe((confirmed: boolean) => {
       if (confirmed && id) {
         this.confirmDelete(id);
       }

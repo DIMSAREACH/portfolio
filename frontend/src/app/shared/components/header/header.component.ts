@@ -2,7 +2,6 @@ import { Component, HostListener, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
-import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 import { LanguageService } from '../../../core/services/language.service';
 
 interface NavItem {
@@ -20,7 +19,6 @@ interface NavItem {
     RouterLink,
     RouterLinkActive,
     ThemeToggleComponent,
-    LanguageSwitcherComponent,
   ],
   template: `
     <header
@@ -63,11 +61,8 @@ interface NavItem {
           }
         </nav>
 
-        <!-- Right Side Controls (Language, Theme, and Mobile Menu Toggle) -->
+        <!-- Right Side Controls (Theme and Mobile Menu Toggle) -->
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <!-- Language Switcher (hidden on extra small screens, rendered inside mobile drawer) -->
-          <app-language-switcher class="hidden sm:inline-block"></app-language-switcher>
-
           <!-- Theme Toggle -->
           <app-theme-toggle></app-theme-toggle>
 
@@ -121,14 +116,6 @@ interface NavItem {
                 </a>
               }
             </nav>
-
-            <!-- Mobile Controls Bar (Language Switcher on Phone) -->
-            <div class="sm:hidden pt-3 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-800/50">
-              <span class="text-xs font-bold text-slate-700 dark:text-slate-300">
-                {{ isKhmer() ? 'ភាសា' : 'Language' }}
-              </span>
-              <app-language-switcher></app-language-switcher>
-            </div>
           </div>
         </div>
       }

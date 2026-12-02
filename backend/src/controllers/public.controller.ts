@@ -1,7 +1,10 @@
 import { Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
+import mongoose from 'mongoose';
 import { catchAsync } from '../utils/catchAsync';
 import { sendSuccess, sendCreated, sendPaginated } from '../utils/apiResponse';
-import { NotFoundError } from '../utils/AppError';
+import { NotFoundError, AppError } from '../utils/AppError';
 import profileService from '../services/profile.service';
 import projectService from '../services/project.service';
 import skillService from '../services/skill.service';
@@ -18,6 +21,7 @@ import { CategoryType } from '../models/Category';
 import { ExperienceType } from '../models/Experience';
 import { CertificationType } from '../models/Certification';
 import Settings from '../models/Settings';
+import Message from '../models/Message';
 import config from '../config/environment';
 
 /**
@@ -185,10 +189,38 @@ export const getPublicSettings = catchAsync(async (_req: Request, res: Response)
 });
 
 /**
+ * 12b. GET /api/v1/settings/status
+ * Get live site availability status (maintenance mode, feature flags, SEO metadata)
+ */
+export const getPublicStatus = catchAsync(async (_req: Request, res: Response) => {
+  const settings = await settingsService.getSettings();
+  const hasCv = Boolean(settings.cvFile?.url);
+
+  return sendSuccess(
+    res,
+    {
+      maintenanceMode: Boolean(settings.maintenanceMode),
+      enableCvDownload: Boolean(settings.enableCvDownload && hasCv),
+      enableContactForm: settings.enableContactForm !== false,
+      siteTitle: settings.siteTitle,
+      siteDescription: settings.siteDescription,
+    },
+    'Site status retrieved successfully',
+  );
+});
+
+/**
  * 13. POST /api/v1/contact
  * Submit contact form with validation, honeypot protection, persistence, and async email
  */
 export const submitContactForm = catchAsync(async (req: Request, res: Response) => {
+  if (mongoose.connection.readyState === 1) {
+    const settings = await Settings.findOne();
+    if (settings && settings.enableContactForm === false) {
+      throw new AppError('The contact form is currently disabled.', 403);
+    }
+  }
+
   const { name, email, subject, message, honeypot } = req.body;
 
   // 1. Honeypot check: If honeypot is filled, silently reject by returning fake success
@@ -214,12 +246,39 @@ export const submitContactForm = catchAsync(async (req: Request, res: Response) 
     ipAddress: clientIp,
   });
 
-  // 3. Send email notification asynchronously without blocking response
-  emailService.sendContactNotification(savedMessage).catch((err) => {
-    logger.error('Background contact notification email error', {
-      error: (err as Error).message,
+  // 3. Send email notification asynchronously and record delivery outcome
+  emailService
+    .sendContactNotification(savedMessage)
+    .then(async (result) => {
+      const emailDeliveryStatus: 'sent' | 'disabled' | 'failed' = result?.success
+        ? 'sent'
+        : result?.skipped && !result?.error
+          ? 'disabled'
+          : 'failed';
+      const emailDeliveryError =
+        emailDeliveryStatus === 'failed'
+          ? (result?.error || 'Email delivery failed').slice(0, 500)
+          : undefined;
+
+      if (savedMessage?._id && mongoose.connection.readyState === 1) {
+        await Message.findByIdAndUpdate(savedMessage._id, {
+          emailDeliveryStatus,
+          ...(emailDeliveryError ? { emailDeliveryError } : { $unset: { emailDeliveryError: 1 } }),
+        });
+      }
+    })
+    .catch(async (err) => {
+      const errorMessage = (err as Error).message || 'Email delivery error';
+      logger.error('Background contact notification email error', {
+        error: errorMessage,
+      });
+      if (savedMessage?._id && mongoose.connection.readyState === 1) {
+        await Message.findByIdAndUpdate(savedMessage._id, {
+          emailDeliveryStatus: 'failed',
+          emailDeliveryError: errorMessage.slice(0, 500),
+        }).catch(() => {});
+      }
     });
-  });
 
   // 4. Return success response (201) per PRD Section 12.2
   return sendCreated(
@@ -230,8 +289,34 @@ export const submitContactForm = catchAsync(async (req: Request, res: Response) 
 });
 
 /**
+ * Resolve a locally persisted upload URL (/api/v1/uploads/...) to an absolute safe disk path
+ */
+function resolveLocalUploadPath(fileUrl: string): string | null {
+  const prefix = '/api/v1/uploads/';
+  if (!fileUrl.startsWith(prefix)) return null;
+  const uploadsRoot = path.resolve(process.cwd(), 'uploads');
+  const fullPath = path.resolve(uploadsRoot, decodeURIComponent(fileUrl.slice(prefix.length)));
+  if (!fullPath.startsWith(uploadsRoot + path.sep) || !fs.existsSync(fullPath)) return null;
+  return fullPath;
+}
+
+function sendLocalPdf(res: Response, fullPath: string, fileName: string, inline: boolean): void {
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader(
+    'Content-Disposition',
+    `${inline ? 'inline' : 'attachment'}; filename="${fileName.replace(/"/g, '')}"`,
+  );
+  res.sendFile(fullPath);
+}
+
+function getPrimaryClientUrl(): string {
+  const first = (config.CORS_ORIGIN || '').split(',').map((o) => o.trim()).find(Boolean);
+  return first || 'http://localhost:4200';
+}
+
+/**
  * 14. GET /api/v1/cv/download
- * Redirect to active CV file URL and atomically increment download count
+ * Stream/redirect to active CV file and atomically increment download count
  */
 export const downloadCv = catchAsync(async (req: Request, res: Response) => {
   const isInline = req.query.inline === 'true' || req.query.preview === 'true';
@@ -248,11 +333,14 @@ export const downloadCv = catchAsync(async (req: Request, res: Response) => {
         return res.send(buffer);
       }
     }
+    const localPath = resolveLocalUploadPath(fileUrl);
+    if (localPath) {
+      return sendLocalPdf(res, localPath, 'Dim_Sareach_CV.pdf', isInline);
+    }
     return res.redirect(fileUrl);
   } catch (err) {
     if (req.headers.accept?.includes('text/html') && !req.xhr) {
-      const clientUrl = config.CORS_ORIGIN || 'http://localhost:4200';
-      return res.redirect(`${clientUrl}/about?cv_unavailable=true`);
+      return res.redirect(`${getPrimaryClientUrl()}/about?cv_unavailable=true`);
     }
     throw err;
   }
@@ -280,6 +368,10 @@ export const previewCv = catchAsync(async (_req: Request, res: Response) => {
       res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
       return res.send(buffer);
     }
+  }
+  const localPath = resolveLocalUploadPath(fileUrl);
+  if (localPath) {
+    return sendLocalPdf(res, localPath, fileName, true);
   }
   return res.redirect(fileUrl);
 });

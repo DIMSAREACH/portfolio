@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { errorInterceptor } from './error.interceptor';
 import { AuthService } from '../services/auth.service';
 import { NotificationService } from '../services/notification.service';
@@ -115,6 +115,30 @@ describe('errorInterceptor', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/admin/login'], {
       queryParams: { returnUrl: '/admin/dashboard' },
     });
+  });
+
+  it('should fail all queued 401 requests instead of hanging when token refresh fails', () => {
+    const refresh$ = new Subject<ApiResponse<AuthResponse>>();
+    authServiceMock.refreshToken.mockReturnValue(refresh$.asObservable());
+
+    let err1: unknown = null;
+    let err2: unknown = null;
+
+    http.get('/api/v1/admin/projects').subscribe({ error: (e) => (err1 = e) });
+    http.get('/api/v1/admin/skills').subscribe({ error: (e) => (err2 = e) });
+
+    const req1 = httpTesting.expectOne('/api/v1/admin/projects');
+    const req2 = httpTesting.expectOne('/api/v1/admin/skills');
+
+    req1.flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
+    req2.flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(authServiceMock.refreshToken).toHaveBeenCalledTimes(1);
+
+    refresh$.error(new Error('Refresh token revoked'));
+
+    expect(err1).toBeTruthy();
+    expect(err2).toBeTruthy();
   });
 
   it('should not attempt token refresh if 401 occurs on /auth/login', () => {

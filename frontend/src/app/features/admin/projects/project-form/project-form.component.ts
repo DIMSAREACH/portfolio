@@ -632,17 +632,70 @@ export class ProjectFormComponent implements OnInit {
     this.isSubmitting.set(true);
 
     const formVal = this.projectForm.value;
-    const payload: Partial<Project> = {
-      ...formVal,
-      startDate: toPayloadDate(formVal.startDate) as unknown as Date,
-      completionDate: (toPayloadDate(formVal.completionDate) as unknown as Date) || null,
-      technologies: this.techTags(),
-    };
+    const startDate = toPayloadDate(formVal.startDate);
+    const completionDate = toPayloadDate(formVal.completionDate);
+
+    let requestBody: Partial<Project> | FormData;
+
+    if (this.selectedImageFile) {
+      const formData = new FormData();
+      formData.append(
+        'title',
+        JSON.stringify({
+          en: formVal.title.en,
+          kh: formVal.title.kh || formVal.title.en,
+        }),
+      );
+      if (formVal.slug) formData.append('slug', formVal.slug);
+      formData.append('category', String(formVal.category || ''));
+      formData.append('status', String(formVal.status || 'published'));
+      formData.append('featured', String(!!formVal.featured));
+      formData.append('order', String(Number(formVal.order) || 0));
+      formData.append(
+        'shortDescription',
+        JSON.stringify({
+          en: formVal.shortDescription.en,
+          kh: formVal.shortDescription.kh || formVal.shortDescription.en,
+        }),
+      );
+      formData.append(
+        'fullDescription',
+        JSON.stringify({
+          en: formVal.fullDescription.en,
+          kh: formVal.fullDescription.kh || formVal.fullDescription.en,
+        }),
+      );
+      if (formVal.problem?.en || formVal.problem?.kh) {
+        formData.append('problem', JSON.stringify(formVal.problem));
+      }
+      if (formVal.solution?.en || formVal.solution?.kh) {
+        formData.append('solution', JSON.stringify(formVal.solution));
+      }
+      formData.append('technologies', JSON.stringify(this.techTags()));
+      if (formVal.githubUrl) formData.append('githubUrl', formVal.githubUrl);
+      if (formVal.liveUrl) formData.append('liveUrl', formVal.liveUrl);
+      if (formVal.videoUrl) formData.append('videoUrl', formVal.videoUrl);
+      if (startDate) formData.append('startDate', String(startDate));
+      if (completionDate) formData.append('completionDate', String(completionDate));
+      formData.append('mainImage', this.selectedImageFile);
+      requestBody = formData;
+    } else {
+      requestBody = {
+        ...formVal,
+        startDate: startDate as unknown as Date,
+        completionDate: (completionDate as unknown as Date) || null,
+        technologies: this.techTags(),
+        ...(typeof formVal.mainImage === 'string' && formVal.mainImage.startsWith('file://')
+          ? { mainImage: undefined }
+          : {}),
+      };
+    }
 
     if (this.isEditMode() && this.projectId()) {
-      this.portfolioService.updateAdminProject(this.projectId()!, payload).subscribe({
+      this.portfolioService.updateAdminProject(this.projectId()!, requestBody).subscribe({
         next: () => {
           this.isSubmitting.set(false);
+          this.selectedImageFile = null;
           this.notificationService.showSuccess('Project updated successfully!');
           this.router.navigate(['/admin/projects']);
         },
@@ -652,9 +705,10 @@ export class ProjectFormComponent implements OnInit {
         },
       });
     } else {
-      this.portfolioService.createAdminProject(payload).subscribe({
+      this.portfolioService.createAdminProject(requestBody).subscribe({
         next: () => {
           this.isSubmitting.set(false);
+          this.selectedImageFile = null;
           this.notificationService.showSuccess('Project created successfully!');
           this.router.navigate(['/admin/projects']);
         },

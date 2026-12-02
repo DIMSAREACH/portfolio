@@ -3,6 +3,15 @@ import Message, { IMessage } from '../models/Message';
 import Skill from '../models/Skill';
 import Experience from '../models/Experience';
 import Settings from '../models/Settings';
+import { BilingualField } from '../types';
+
+export interface TopViewedProject {
+  _id: string;
+  title: BilingualField;
+  slug: string;
+  viewCount: number;
+  status: string;
+}
 
 export interface DashboardStats {
   totalProjects: number;
@@ -13,12 +22,14 @@ export interface DashboardStats {
   totalSkills: number;
   totalExperiences: number;
   cvDownloads: number;
+  totalProjectViews: number;
+  topProjects?: TopViewedProject[];
   recentMessages?: IMessage[];
 }
 
 export class DashboardService {
   /**
-   * Aggregate real counts across all primary collections
+   * Aggregate real counts and engagement analytics across all primary collections
    */
   async getStats(): Promise<DashboardStats> {
     const [
@@ -31,6 +42,8 @@ export class DashboardService {
       totalExperiences,
       settings,
       recentMessages,
+      viewAggregate,
+      topProjects,
     ] = await Promise.all([
       Project.countDocuments(),
       Project.countDocuments({ status: 'published' }),
@@ -41,6 +54,14 @@ export class DashboardService {
       Experience.countDocuments(),
       Settings.findOne().select('cvDownloadCount'),
       Message.find({ isRead: false }).sort({ createdAt: -1 }).limit(5),
+      Project.aggregate<{ totalViews: number }>([
+        { $group: { _id: null, totalViews: { $sum: '$viewCount' } } },
+      ]),
+      Project.find({ status: 'published' })
+        .select('title slug viewCount status')
+        .sort({ viewCount: -1 })
+        .limit(5)
+        .lean(),
     ]);
 
     return {
@@ -52,6 +73,8 @@ export class DashboardService {
       totalSkills,
       totalExperiences,
       cvDownloads: settings?.cvDownloadCount ?? 0,
+      totalProjectViews: viewAggregate?.[0]?.totalViews ?? 0,
+      topProjects: topProjects as unknown as TopViewedProject[],
       recentMessages,
     };
   }

@@ -7,11 +7,11 @@ export interface IUser extends Document {
   fullName: string;
   role: 'admin';
   avatar?: string;
-  firebaseUid?: string;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
   lastLogin?: Date;
   isActive: boolean;
+  tokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -55,12 +55,6 @@ export const userSchema = new Schema<IUser>(
       type: String,
       trim: true,
     },
-    firebaseUid: {
-      type: String,
-      sparse: true,
-      index: true,
-      trim: true,
-    },
     resetPasswordToken: {
       type: String,
       sparse: true,
@@ -75,6 +69,11 @@ export const userSchema = new Schema<IUser>(
     isActive: {
       type: Boolean,
       default: true,
+      required: true,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
       required: true,
     },
   },

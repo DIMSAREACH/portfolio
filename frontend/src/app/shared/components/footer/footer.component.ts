@@ -155,63 +155,43 @@ interface SocialLink {
             </div>
 
             <!-- Col 3: Social & Connect -->
-            <div class="space-y-3">
-              <h4
-                class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
-                [class.font-khmer]="isKhmer()"
-              >
-                {{ isKhmer() ? 'បណ្ដាញសង្គម' : 'Connect' }}
-              </h4>
-              <div class="flex items-center gap-3">
-                @for (social of socialLinks; track social.platform) {
-                  <a
-                    [href]="social.url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    [attr.aria-label]="social.ariaLabel"
-                    class="p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-500 hover:scale-105 transition-all shadow-xs"
-                  >
-                    <svg
-                      class="w-4 h-4 fill-currentColor"
-                      viewBox="0 0 24 24"
+            @if (socialLinks.length > 0) {
+              <div class="space-y-3">
+                <h4
+                  class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+                  [class.font-khmer]="isKhmer()"
+                >
+                  {{ isKhmer() ? 'បណ្ដាញសង្គម' : 'Connect' }}
+                </h4>
+                <div class="flex items-center gap-3">
+                  @for (social of socialLinks; track social.platform) {
+                    <a
+                      [href]="social.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      [attr.aria-label]="social.ariaLabel"
+                      class="p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-500 hover:scale-105 transition-all shadow-xs"
                     >
-                      <path [attr.d]="social.iconPath" />
-                    </svg>
-                  </a>
-                }
+                      <svg
+                        class="w-4 h-4 fill-currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path [attr.d]="social.iconPath" />
+                      </svg>
+                    </a>
+                  }
+                </div>
               </div>
-            </div>
+            }
           </div>
 
           <!-- Bottom Bar -->
           <div
-            class="pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400"
+            class="pt-8 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center text-center text-xs text-slate-500 dark:text-slate-400"
           >
             <p>
               &copy; {{ currentYear }} {{ (isKhmer() ? profile()?.fullName?.kh : profile()?.fullName?.en) || 'Dim Sareach' }}. All rights reserved.
             </p>
-
-            <button
-              type="button"
-              (click)="scrollToTop()"
-              class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition-colors focus:outline-none focus:underline cursor-pointer"
-              id="back-to-top-btn"
-            >
-              <span>{{ isKhmer() ? 'ទៅលើបង្អស់' : 'Back to top' }}</span>
-              <svg
-                class="w-3.5 h-3.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M5 10l7-7m0 0l7 7m-7-7v18"
-                />
-              </svg>
-            </button>
           </div>
         </div>
       </div>
@@ -314,13 +294,15 @@ export class FooterComponent implements OnInit, OnDestroy {
         .getSocialLinks()
         .pipe(catchError(() => of(null)))
         .subscribe((res) => {
-          if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-            this.socialLinks = res.data.map((item: BackendSocialLink) => ({
-              platform: item.label || item.platform,
-              url: item.url,
-              ariaLabel: `${item.label || item.platform} profile`,
-              iconPath: this.getIconPath(item.platform),
-            }));
+          if (res?.data && Array.isArray(res.data)) {
+            this.socialLinks = res.data
+              .filter((item: BackendSocialLink) => item.isVisible !== false)
+              .map((item: BackendSocialLink) => ({
+                platform: item.label || item.platform,
+                url: item.url,
+                ariaLabel: `${item.label || item.platform} profile`,
+                iconPath: this.getIconPath(item.platform),
+              }));
           }
         });
 
@@ -347,11 +329,5 @@ export class FooterComponent implements OnInit, OnDestroy {
       return 'M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.458c.538-.196 1.006.128.832.939z';
     }
     return 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z';
-  }
-
-  public scrollToTop(): void {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
   }
 }

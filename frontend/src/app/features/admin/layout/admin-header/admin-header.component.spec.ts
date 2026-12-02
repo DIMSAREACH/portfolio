@@ -89,9 +89,9 @@ describe('AdminHeaderComponent', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/admin/login');
   });
 
-  it('should render language switcher component', () => {
+  it('should not render language switcher component', () => {
     const langSwitcher = fixture.nativeElement.querySelector('app-language-switcher');
-    expect(langSwitcher).toBeTruthy();
+    expect(langSwitcher).toBeNull();
   });
 
   it('should toggle notifications dropdown when notifications button is clicked', () => {

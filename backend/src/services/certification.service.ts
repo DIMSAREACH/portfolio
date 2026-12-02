@@ -3,8 +3,10 @@ import cloudinaryService from './cloudinary.service';
 import { NotFoundError } from '../utils/AppError';
 import { getPaginationParams, buildPaginationMetadata } from '../utils/pagination';
 import { PaginatedData } from '../utils/apiResponse';
-import logger from '../utils/logger';
+import { extractPublicId, deleteAssetByUrl } from '../utils/storageCleanup';
 import { escapeRegex } from '../utils/sanitize';
+
+export { extractPublicId };
 
 export interface CertificationListQuery {
   type?: CertificationType;
@@ -29,27 +31,6 @@ export interface CreateCertificationDto {
 }
 
 export type UpdateCertificationDto = Partial<CreateCertificationDto>;
-
-export function extractPublicId(url: string): string | null {
-  if (!url || !url.includes('cloudinary.com')) return null;
-  const parts = url.split('/upload/');
-  if (parts.length < 2) return null;
-  const afterUpload = parts[1];
-  const withoutVersion = afterUpload.replace(/^v\d+\//, '');
-  const lastDotIndex = withoutVersion.lastIndexOf('.');
-  return lastDotIndex !== -1 ? withoutVersion.substring(0, lastDotIndex) : withoutVersion;
-}
-
-async function safeDeleteCloudinaryFile(url: string): Promise<void> {
-  const publicId = extractPublicId(url);
-  if (publicId) {
-    try {
-      await cloudinaryService.deleteFile(publicId);
-    } catch (err) {
-      logger.warn(`Could not delete Cloudinary file (${publicId}):`, err);
-    }
-  }
-}
 
 export class CertificationService {
   /**
@@ -132,15 +113,18 @@ export class CertificationService {
       throw new NotFoundError(`Certification with ID ${id} not found`);
     }
 
+    const oldImage = cert.image;
     if (file) {
-      const oldImage = cert.image;
       const uploaded = await cloudinaryService.uploadImage(file.buffer, 'portfolio/certifications');
       cert.image = uploaded.secureUrl;
       if (oldImage && oldImage !== uploaded.secureUrl) {
-        await safeDeleteCloudinaryFile(oldImage);
+        await deleteAssetByUrl(oldImage);
       }
     } else if (data.image !== undefined) {
       cert.image = data.image;
+      if (oldImage && oldImage !== data.image) {
+        await deleteAssetByUrl(oldImage);
+      }
     }
 
     if (data.name) {
@@ -185,7 +169,7 @@ export class CertificationService {
     }
 
     if (cert.image) {
-      await safeDeleteCloudinaryFile(cert.image);
+      await deleteAssetByUrl(cert.image);
     }
 
     await Certification.findByIdAndDelete(id);

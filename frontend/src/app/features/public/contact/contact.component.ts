@@ -6,13 +6,14 @@ import { PortfolioService } from '../../../core/services/portfolio.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { SocialLink } from '../../../core/models';
+import { Tilt3dDirective } from '../../../shared';
 
 import { AnimateOnScrollModule } from 'primeng/animateonscroll';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, AnimateOnScrollModule],
+  imports: [CommonModule, ReactiveFormsModule, AnimateOnScrollModule, Tilt3dDirective],
   template: `
     <div class="py-12 md:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
       <!-- Page Header with Entrance Animation -->
@@ -38,14 +39,14 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
 
       <!-- Main Two-Column Layout (PRD 8.11 & Design.md Section 13: 60% Form / 40% Info) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <!-- Left: Contact Form (7 cols on lg) with Scroll Animation -->
+        <!-- Left: Contact Form (7 cols on lg) - Stationary for rock-solid typing UX -->
         <section
           pAnimateOnScroll
           [once]="true"
           [threshold]="0.05"
           enterClass="animate-enter fade-in-0 slide-in-from-l-8 animate-duration-700"
           leaveClass="animate-leave fade-out-0"
-          class="card-interactive lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 space-y-6"
+          class="lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-8 md:p-10 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg hover:border-indigo-300/70 dark:hover:border-indigo-700/60 transition-[box-shadow,border-color] duration-300 space-y-6"
         >
           <div class="space-y-1">
             <h2 class="text-2xl font-bold text-slate-900 dark:text-white">
@@ -108,8 +109,27 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
             </div>
           }
 
-          <!-- Form Element -->
-          <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="space-y-5" novalidate>
+          <!-- Form Disabled Notice (from Admin Settings) -->
+          @if (!isContactFormEnabled()) {
+            <div
+              id="contact-disabled-alert"
+              class="p-6 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 flex items-start gap-3"
+            >
+              <svg class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div>
+                <p class="font-bold text-sm">
+                  {{ isKhmer() ? 'ទម្រង់ទំនាក់ទំនងត្រូវបានបិទជាបណ្តោះអាសន្ន' : 'Contact Form Temporarily Disabled' }}
+                </p>
+                <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">
+                  {{ isKhmer() ? 'សូមទាក់ទងដោយផ្ទាល់តាមរយៈអ៊ីមែល ឬបណ្តាញសង្គមនៅខាងស្តាំ។' : 'Please reach out directly using the email address or social links provided alongside.' }}
+                </p>
+              </div>
+            </div>
+          } @else {
+            <!-- Form Element -->
+            <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="space-y-5" novalidate>
             <!-- Honeypot Field (Anti-Spam per PRD Section 8.11: hidden from humans, filled by bots) -->
             <input
               type="text"
@@ -264,6 +284,7 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
               </button>
             </div>
           </form>
+          }
         </section>
 
         <!-- Right: Contact Info & Social Links (5 cols on lg) with Scroll Animation -->
@@ -276,7 +297,7 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
           class="lg:col-span-5 space-y-6"
         >
           <!-- Availability & Status Card -->
-          <div class="card-interactive p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:shadow-xl transition-all duration-300 space-y-5">
+          <div appTilt3d [tiltMaxAngle]="2.5" [tiltScale]="1.005" class="card-interactive p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:shadow-xl space-y-5">
             <div class="flex items-center gap-2.5">
               <span class="relative flex h-3 w-3">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -354,7 +375,7 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
 
           <!-- Social Links Card with Scroll Animation -->
           @if (socialLinks().length > 0) {
-            <div class="card-interactive p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:shadow-xl transition-all duration-300 space-y-4">
+            <div appTilt3d [tiltMaxAngle]="2.5" [tiltScale]="1.005" class="card-interactive p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:shadow-xl space-y-4">
               <div>
                 <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
@@ -450,6 +471,7 @@ export class ContactComponent implements OnInit, OnDestroy {
   public readonly isSubmitting = signal<boolean>(false);
   public readonly isSuccess = signal<boolean>(false);
   public readonly submitError = signal<string | null>(null);
+  public readonly isContactFormEnabled = signal<boolean>(true);
 
   public readonly email = signal<string>('dimsareach009@gmail.com');
   public readonly location = signal<string>('Phnom Penh, Cambodia');
@@ -470,11 +492,18 @@ export class ContactComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     this.loadProfile();
     this.loadSocialLinks();
+    this.loadSettings();
     if (this.portfolioService?.dataMutated$) {
       this.syncSub = this.portfolioService.dataMutated$.subscribe((mutation) => {
-        if (!mutation.type || mutation.type === 'profile' || mutation.type === 'social-link') {
+        if (
+          !mutation.type ||
+          mutation.type === 'profile' ||
+          mutation.type === 'social-link' ||
+          mutation.type === 'settings'
+        ) {
           this.loadProfile();
           this.loadSocialLinks();
+          this.loadSettings();
         }
       });
     }
@@ -484,6 +513,18 @@ export class ContactComponent implements OnInit, OnDestroy {
   public onWindowFocus(): void {
     this.loadProfile();
     this.loadSocialLinks();
+    this.loadSettings();
+  }
+
+  public loadSettings(): void {
+    if (typeof this.portfolioService?.getSettings !== 'function') return;
+    this.portfolioService.getSettings().pipe(catchError(() => of(null))).subscribe({
+      next: (res) => {
+        if (res?.data && res.data.enableContactForm !== undefined) {
+          this.isContactFormEnabled.set(res.data.enableContactForm !== false);
+        }
+      },
+    });
   }
 
   public ngOnDestroy(): void {

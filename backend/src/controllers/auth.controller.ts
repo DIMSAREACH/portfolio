@@ -1,19 +1,35 @@
 import { Request, Response, CookieOptions } from 'express';
-import config from '../config/environment';
 import authService from '../services/auth.service';
+import { verifyRefreshToken } from '../utils/jwt';
 import { sendSuccess } from '../utils/apiResponse';
 import catchAsync from '../utils/catchAsync';
 import { UnauthorizedError } from '../utils/AppError';
 
 /**
- * Cookie options tailored for cross-site hosting (e.g. Vercel frontend <-> Render backend)
+ * Cookie options tailored for same-origin and cross-site HTTPS hosting
  */
-const getRefreshCookieOptions = (): CookieOptions => {
-  const isProd = config.NODE_ENV === 'production';
+const getRefreshCookieOptions = (req?: Request): CookieOptions => {
+  const forwardedProto = req?.headers?.['x-forwarded-proto'];
+  const isHttps =
+    Boolean(req?.secure) ||
+    (typeof forwardedProto === 'string' && forwardedProto.split(',')[0].trim() === 'https');
+
+  let isCrossSite = false;
+  const originHeader = req?.headers?.origin;
+  const hostHeader = req?.headers?.host;
+  if (isHttps && originHeader && hostHeader) {
+    try {
+      const originHost = new URL(originHeader).host.toLowerCase();
+      isCrossSite = originHost !== hostHeader.toLowerCase();
+    } catch {
+      isCrossSite = false;
+    }
+  }
+
   return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'none' : 'lax',
+    secure: isHttps,
+    sameSite: isCrossSite ? 'none' : 'lax',
     path: '/api/v1/auth',
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
   };
@@ -24,43 +40,35 @@ export class AuthController {
     const { email, password } = req.body;
     const result = await authService.login(email, password);
 
-    res.cookie('refreshToken', result.refreshToken, getRefreshCookieOptions());
+    res.cookie('refreshToken', result.refreshToken, getRefreshCookieOptions(req));
 
     sendSuccess(
       res,
       {
         user: result.user,
         accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
       },
       'Login successful',
     );
   });
 
-  firebaseLogin = catchAsync(async (req: Request, res: Response): Promise<void> => {
-    const { idToken } = req.body;
-    const result = await authService.loginWithFirebase(idToken);
+  logout = catchAsync(async (req: Request, res: Response): Promise<void> => {
+    const refreshToken = req.cookies?.refreshToken;
+    if (refreshToken) {
+      try {
+        const payload = verifyRefreshToken(refreshToken);
+        await authService.revokeRefreshTokens(payload.userId);
+      } catch {
+        // Proceed with clearing cookie even if token is already expired or invalid
+      }
+    }
 
-    res.cookie('refreshToken', result.refreshToken, getRefreshCookieOptions());
-
-    sendSuccess(
-      res,
-      {
-        user: result.user,
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
-      },
-      'Firebase login successful',
-    );
-  });
-
-  logout = catchAsync(async (_req: Request, res: Response): Promise<void> => {
-    res.clearCookie('refreshToken', getRefreshCookieOptions());
+    res.clearCookie('refreshToken', getRefreshCookieOptions(req));
     sendSuccess(res, null, 'Logged out successfully');
   });
 
   refresh = catchAsync(async (req: Request, res: Response): Promise<void> => {
-    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+    const refreshToken = req.cookies?.refreshToken;
     if (!refreshToken) {
       throw new UnauthorizedError('Refresh token is required');
     }
@@ -68,14 +76,13 @@ export class AuthController {
     const result = await authService.refreshAccessToken(refreshToken);
 
     if (result.refreshToken) {
-      res.cookie('refreshToken', result.refreshToken, getRefreshCookieOptions());
+      res.cookie('refreshToken', result.refreshToken, getRefreshCookieOptions(req));
     }
 
     sendSuccess(
       res,
       {
         accessToken: result.accessToken,
-        refreshToken: result.refreshToken || refreshToken,
         user: result.user,
       },
       'Token refreshed successfully',

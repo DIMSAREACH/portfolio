@@ -51,12 +51,7 @@ describe('FooterComponent', () => {
     expect(socialLinks.length).toBe(component.socialLinks.length);
   });
 
-  it('should trigger window.scrollTo when scrollToTop is called', () => {
-    const scrollToSpy = vi.fn();
-    window.scrollTo = scrollToSpy;
-
-    component.scrollToTop();
-
-    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+  it('should not render the footer back-to-top button', () => {
+    expect(fixture.nativeElement.querySelector('#back-to-top-btn')).toBeNull();
   });
 });

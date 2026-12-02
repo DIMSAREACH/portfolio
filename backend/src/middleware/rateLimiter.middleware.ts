@@ -51,16 +51,20 @@ export const globalLimiter = createRateLimiter({
   windowMs: config.RATE_LIMIT_WINDOW_MS,
   max: config.RATE_LIMIT_MAX_REQUESTS,
   message: 'Too many requests, please try again later.',
-  skip: () => config.NODE_ENV === 'test' || config.NODE_ENV === 'development',
+  skip: (req: Request) =>
+    config.NODE_ENV === 'test' ||
+    config.NODE_ENV === 'development' ||
+    req.path === '/api/v1/health',
 });
 
 /**
  * Strict rate limiter for authentication endpoints (login, register).
- * Limit: 5 requests per 15 minutes per IP to prevent brute force attacks in production.
+ * Limit: 20 failed requests per 15 minutes per IP to prevent brute force attacks in production.
  */
 export const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: 20,
+  skipSuccessfulRequests: true,
   message: 'Too many login attempts, please try again after 15 minutes.',
   skip: () => config.NODE_ENV === 'development',
 });

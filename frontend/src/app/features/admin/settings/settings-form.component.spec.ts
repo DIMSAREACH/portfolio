@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { SettingsFormComponent } from './settings-form.component';
@@ -46,6 +47,7 @@ describe('SettingsFormComponent', () => {
     await TestBed.configureTestingModule({
       imports: [SettingsFormComponent],
       providers: [
+        provideRouter([]),
         { provide: PortfolioService, useValue: portfolioServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
       ],

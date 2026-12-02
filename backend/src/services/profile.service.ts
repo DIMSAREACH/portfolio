@@ -6,6 +6,10 @@ import cloudinaryService from './cloudinary.service';
 import r2Service from './r2.service';
 import logger from '../utils/logger';
 import { BilingualField, BilingualArrayField } from '../types';
+import { optimizeImageBuffer } from '../utils/imageOptimizer';
+import { extractPublicId, deleteAssetByUrl } from '../utils/storageCleanup';
+
+export { extractPublicId };
 
 export interface UploadedProfileFiles {
   profileImage?: Express.Multer.File[];
@@ -29,54 +33,20 @@ export interface UpsertProfileDto {
   location?: BilingualField;
 }
 
-export function extractPublicId(url: string): string | null {
-  if (!url || !url.includes('cloudinary.com')) return null;
-  const parts = url.split('/upload/');
-  if (parts.length < 2) return null;
-  const afterUpload = parts[1];
-  const withoutVersion = afterUpload.replace(/^v\d+\//, '');
-  const lastDotIndex = withoutVersion.lastIndexOf('.');
-  return lastDotIndex !== -1 ? withoutVersion.substring(0, lastDotIndex) : withoutVersion;
-}
-
-async function safeDeleteCloudinaryFile(url: string): Promise<void> {
-  const publicId = extractPublicId(url);
-  if (publicId) {
-    try {
-      await cloudinaryService.deleteFile(publicId);
-    } catch (err) {
-      logger.warn(`Could not delete Cloudinary file (${publicId}):`, err);
-    }
-  }
-}
-
-async function safeDeleteProfileImage(url?: string): Promise<void> {
-  if (!url) return;
-  if (
-    r2Service.isAvailable() &&
-    (url.includes('.r2.dev') || url.includes('r2.cloudflarestorage.com'))
-  ) {
-    try {
-      await r2Service.deleteFile(url);
-    } catch (err) {
-      logger.warn(`Could not delete R2 profile file (${url}):`, err);
-    }
-    return;
-  }
-  await safeDeleteCloudinaryFile(url);
-}
-
 async function uploadProfileImageBuffer(
   file: Express.Multer.File,
   prefix: string,
 ): Promise<string> {
   if (r2Service.isAvailable()) {
-    const ext = path.extname(file.originalname) || '.jpg';
+    const optimized = await optimizeImageBuffer(file.buffer);
+    const buffer = optimized.buffer;
+    const ext = optimized.optimized ? '.webp' : path.extname(file.originalname) || '.jpg';
+    const mime = optimized.optimized ? 'image/webp' : file.mimetype;
     const uploadRes = await r2Service.uploadBuffer(
-      file.buffer,
+      buffer,
       'portfolio/profile',
       `${prefix}${ext}`,
-      file.mimetype,
+      mime,
     );
     return uploadRes.url;
   }
@@ -120,7 +90,7 @@ export class ProfileService {
     if (files?.profileImage?.[0]) {
       const newUrl = await uploadProfileImageBuffer(files.profileImage[0], 'avatar');
       if (profile?.profileImage && profile.profileImage !== newUrl) {
-        await safeDeleteProfileImage(profile.profileImage);
+        await deleteAssetByUrl(profile.profileImage);
       }
       data.profileImage = newUrl;
     }
@@ -129,7 +99,7 @@ export class ProfileService {
     if (files?.aboutImage?.[0]) {
       const newUrl = await uploadProfileImageBuffer(files.aboutImage[0], 'about');
       if (profile?.aboutImage && profile.aboutImage !== newUrl) {
-        await safeDeleteProfileImage(profile.aboutImage);
+        await deleteAssetByUrl(profile.aboutImage);
       }
       data.aboutImage = newUrl;
     }
@@ -196,13 +166,13 @@ export class ProfileService {
       }
       if (data.profileImage !== undefined) {
         if (profile.profileImage && profile.profileImage !== data.profileImage) {
-          await safeDeleteProfileImage(profile.profileImage);
+          await deleteAssetByUrl(profile.profileImage);
         }
         profile.profileImage = data.profileImage;
       }
       if (data.aboutImage !== undefined) {
         if (profile.aboutImage && profile.aboutImage !== data.aboutImage) {
-          await safeDeleteProfileImage(profile.aboutImage);
+          await deleteAssetByUrl(profile.aboutImage);
         }
         profile.aboutImage = data.aboutImage;
       }

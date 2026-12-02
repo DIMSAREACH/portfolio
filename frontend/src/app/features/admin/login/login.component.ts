@@ -7,7 +7,6 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { LabelModule } from 'primeng/label';
 import { AuthService } from '../../../core/services/auth.service';
-import { FirebaseAuthService } from '../../../core/services/firebase-auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AlertMessageComponent, MessageSeverity } from '../../../shared/components/alert-message/alert-message.component';
 import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/theme-toggle.component';
@@ -129,17 +128,6 @@ import { environment } from '../../../../environments/environment';
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               CMS Control Center
             </span>
-            @if (isFirebaseConfigured()) {
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-50/90 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 shadow-2xs">
-                <i class="pi pi-bolt text-amber-500 text-[10px]"></i>
-                Firebase Auth Active
-              </span>
-            } @else {
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
-                <i class="pi pi-shield text-indigo-500 text-[10px]"></i>
-                Firebase Auth Ready
-              </span>
-            }
           </div>
         </div>
 
@@ -147,7 +135,7 @@ import { environment } from '../../../../environments/environment';
         <p-card
           class="w-full login-card"
           header="Welcome back"
-          [subheader]="isFirebaseConfigured() ? 'Sign in securely with your Firebase administrator account.' : 'Sign in with your email to continue.'"
+          subheader="Sign in with your email to continue."
         >
           <!-- Alert Banner using AlertMessageComponent with Dynamic Severity -->
           @if (errorMessage()) {
@@ -262,7 +250,6 @@ import { environment } from '../../../../environments/environment';
                 id="login-submit-btn"
                 type="submit"
                 form="login-form"
-                (click)="onSubmit()"
                 pButton
                 [disabled]="isLoading()"
                 class="w-full !py-3 !px-4 !rounded-xl !font-bold !text-sm !bg-gradient-to-r !from-indigo-600 !via-indigo-600 !to-violet-600 hover:!from-indigo-500 hover:!to-violet-500 !text-white !border-0 shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/40 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
@@ -299,13 +286,6 @@ import { environment } from '../../../../environments/environment';
                     </div>
                     <code class="font-mono text-slate-500 dark:text-slate-400">Admin&#64;123456</code>
                   </div>
-
-                  @if (!isFirebaseConfigured()) {
-                    <div class="p-2 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 text-[10.5px] text-indigo-700 dark:text-indigo-300 flex items-start gap-1.5">
-                      <i class="pi pi-info-circle text-xs shrink-0 mt-0.5"></i>
-                      <span>Firebase Auth ready. Add credentials to activate Firebase sign-in.</span>
-                    </div>
-                  }
                 </div>
               }
 
@@ -335,7 +315,6 @@ import { environment } from '../../../../environments/environment';
 export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
-  private readonly firebaseAuthService = inject(FirebaseAuthService);
   private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -348,10 +327,6 @@ export class LoginComponent {
   public readonly showPassword = signal<boolean>(false);
   public readonly isProduction = environment.production;
   public readonly rememberEmail = signal<boolean>(false);
-
-  public isFirebaseConfigured(): boolean {
-    return this.firebaseAuthService.isConfigured();
-  }
 
   public toggleRememberEmail(): void {
     this.rememberEmail.update((val) => !val);
@@ -438,30 +413,6 @@ export class LoginComponent {
     this.isLoading.set(true);
     this.clearAlert();
 
-    if (this.isFirebaseConfigured()) {
-      this.firebaseAuthService
-        .sendPasswordReset(email)
-        .then(() => {
-          this.isLoading.set(false);
-          this.setAlert(
-            `A password reset link has been dispatched to ${email} via Firebase.`,
-            'success',
-            'Password Reset Sent',
-          );
-          this.notificationService.showSuccess(
-            'Password reset email sent successfully.',
-            'Reset Link Sent',
-          );
-        })
-        .catch((err) => {
-          this.isLoading.set(false);
-          const msg = err?.message || 'Failed to dispatch password reset email.';
-          this.setAlert(msg, 'error', 'Reset Failed');
-          this.notificationService.showError(msg, 'Reset Failed');
-        });
-      return;
-    }
-
     this.authService.forgotPassword(email).subscribe({
       next: (res) => {
         this.isLoading.set(false);
@@ -487,23 +438,6 @@ export class LoginComponent {
 
   public onForgotPassword(): void {
     const email = this.loginForm.get('email')?.value?.trim();
-
-    if (this.isFirebaseConfigured()) {
-      if (!email || this.loginForm.get('email')?.invalid) {
-        this.setAlert(
-          'Please enter your admin email address above, then click Forgot Password to receive a reset link.',
-          'info',
-          'Email Required',
-        );
-        this.notificationService.showWarning(
-          'Please enter a valid email address in the field above.',
-          'Email Required',
-        );
-        return;
-      }
-      this.sendPasswordReset();
-      return;
-    }
 
     if (email && !this.loginForm.get('email')?.invalid) {
       this.sendPasswordReset();
@@ -535,6 +469,10 @@ export class LoginComponent {
   }
 
   public onSubmit(): void {
+    if (this.isLoading()) {
+      return;
+    }
+
     this.clearAlert();
 
     if (this.loginForm.invalid) {
@@ -548,11 +486,7 @@ export class LoginComponent {
     const { email, password } = this.loginForm.value;
     const cleanEmail = email.trim();
 
-    const auth$ = this.isFirebaseConfigured()
-      ? this.authService.loginWithFirebase(cleanEmail, password)
-      : this.authService.login({ email: cleanEmail, password });
-
-    auth$.subscribe({
+    this.authService.login({ email: cleanEmail, password }).subscribe({
       next: () => {
         this.isLoading.set(false);
 
@@ -568,9 +502,8 @@ export class LoginComponent {
           }
         }
 
-        const notice = this.isFirebaseConfigured() ? ' (Authenticated via Firebase)' : '';
         this.notificationService.showSuccess(
-          `Welcome back, Admin! Redirecting to CMS...${notice}`,
+          'Welcome back, Admin! Redirecting to CMS...',
           'Authentication Successful',
         );
         const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/dashboard';

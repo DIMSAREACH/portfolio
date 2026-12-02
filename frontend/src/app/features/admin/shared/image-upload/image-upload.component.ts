@@ -41,7 +41,7 @@ import { CommonModule } from '@angular/common';
       }
 
       <!-- Image Preview State (When image is present) -->
-      @if (previewUrl || value) {
+      @if (previewUrl || (value && !value.startsWith('file://'))) {
         <div class="relative group rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-slate-900 shadow-xs">
           <!-- Top Floating Action Toolbar -->
           <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
@@ -93,7 +93,7 @@ import { CommonModule } from '@angular/common';
             style="background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px); background-size: 14px 14px;"
           >
             <img
-              [src]="previewUrl || value"
+              [src]="previewUrl || (value && !value.startsWith('file://') ? value : '')"
               alt="Image Preview"
               [class]="fitMode === 'cover' ? 'w-full h-full object-cover object-top' : 'max-w-full max-h-full object-contain rounded-xl shadow-md'"
               class="relative z-10 transition-transform duration-300 group-hover:scale-[1.01]"
@@ -155,7 +155,7 @@ import { CommonModule } from '@angular/common';
               </div>
               <div class="p-3 max-h-[78vh] flex items-center justify-center overflow-auto">
                 <img
-                  [src]="previewUrl || value"
+                  [src]="previewUrl || (value && !value.startsWith('file://') ? value : '')"
                   alt="Full Size Preview"
                   class="max-h-[72vh] max-w-full object-contain rounded-xl shadow-lg"
                 />
@@ -246,6 +246,11 @@ export class ImageUploadComponent implements OnChanges {
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes['value']) {
+      const newVal = changes['value'].currentValue;
+      // Preserve FileReader preview when parent writes a placeholder file:// path for form validation
+      if (typeof newVal === 'string' && newVal.startsWith('file://')) {
+        return;
+      }
       // If external value changes (preset avatar chosen, URL typed, or form reset),
       // clear local file preview so external value renders properly
       this.previewUrl = null;

@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { MatDialog } from '@angular/material/dialog';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { MediaListComponent } from './media-list.component';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { Media } from '../../../core/models';
 
 describe('MediaListComponent', () => {
@@ -19,8 +19,8 @@ describe('MediaListComponent', () => {
     showSuccess: ReturnType<typeof vi.fn>;
     showError: ReturnType<typeof vi.fn>;
   };
-  let dialogMock: {
-    open: ReturnType<typeof vi.fn>;
+  let confirmDialogMock: {
+    confirm: ReturnType<typeof vi.fn>;
   };
 
   const mockMedia: Media[] = [
@@ -56,8 +56,8 @@ describe('MediaListComponent', () => {
       showError: vi.fn(),
     };
 
-    dialogMock = {
-      open: vi.fn(),
+    confirmDialogMock = {
+      confirm: vi.fn().mockReturnValue(of(true)),
     };
 
     // Mock clipboard
@@ -72,7 +72,7 @@ describe('MediaListComponent', () => {
       providers: [
         { provide: PortfolioService, useValue: portfolioServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
-        { provide: MatDialog, useValue: dialogMock },
+        { provide: ConfirmDialogService, useValue: confirmDialogMock },
       ],
     }).compileComponents();
 
@@ -114,13 +114,11 @@ describe('MediaListComponent', () => {
   });
 
   it('should delete a media item on confirmation', () => {
-    dialogMock.open.mockReturnValue({
-      afterClosed: () => of(true),
-    });
+    confirmDialogMock.confirm.mockReturnValue(of(true));
 
     component.onDelete(mockMedia[0]);
 
-    expect(dialogMock.open).toHaveBeenCalled();
+    expect(confirmDialogMock.confirm).toHaveBeenCalled();
     expect(portfolioServiceMock.deleteAdminMedia).toHaveBeenCalledWith('media-1');
     expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Media asset deleted.');
   });

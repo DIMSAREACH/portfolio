@@ -25,6 +25,7 @@ describe('SeoService', () => {
     if (canonical) {
       canonical.remove();
     }
+    doc.querySelectorAll("script[type='application/ld+json']").forEach((el) => el.remove());
   });
 
   it('should be created', () => {
@@ -107,5 +108,37 @@ describe('SeoService', () => {
     service.setNoIndex();
 
     expect(metaService.getTag("name='robots'")?.content).toBe('noindex, nofollow');
+  });
+
+  it('should resolve relative asset paths to absolute URLs when origin is present', () => {
+    expect(service.resolveAbsoluteUrl('https://cdn.example.com/a.webp')).toBe(
+      'https://cdn.example.com/a.webp',
+    );
+    const resolved = service.resolveAbsoluteUrl('/api/v1/uploads/demo.webp');
+    expect(resolved).toMatch(/^https?:\/\/.+\/api\/v1\/uploads\/demo\.webp$/);
+  });
+
+  it('should inject, update, and remove JSON-LD structured data script tags', () => {
+    service.setStructuredData(
+      { '@context': 'https://schema.org', '@type': 'Person', name: 'Dim Sareach' },
+      'test-schema',
+    );
+
+    const script = doc.getElementById('test-schema') as HTMLScriptElement | null;
+    expect(script).toBeTruthy();
+    expect(script?.type).toBe('application/ld+json');
+    expect(JSON.parse(script?.textContent || '{}').name).toBe('Dim Sareach');
+
+    service.setStructuredData(
+      { '@context': 'https://schema.org', '@type': 'Person', name: 'Updated Name' },
+      'test-schema',
+    );
+    expect(doc.querySelectorAll('#test-schema').length).toBe(1);
+    expect(JSON.parse(doc.getElementById('test-schema')?.textContent || '{}').name).toBe(
+      'Updated Name',
+    );
+
+    service.removeStructuredData('test-schema');
+    expect(doc.getElementById('test-schema')).toBeNull();
   });
 });

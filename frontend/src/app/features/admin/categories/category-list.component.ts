@@ -1,14 +1,13 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { Category, CategoryType } from '../../../core/models';
 import { CascadeSelectModule } from 'primeng/cascadeselect';
 import { BilingualFieldComponent } from '../shared';
-import { ConfirmDialogComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-category-list',
@@ -96,7 +95,7 @@ import { ConfirmDialogComponent } from '../../../shared';
           <table class="w-full text-left border-collapse" aria-label="Categories Table">
             <thead>
               <tr class="bg-slate-50/75 dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th scope="col" class="px-6 py-4">Name (English & Khmer)</th>
+                <th scope="col" class="px-6 py-4">Category Name</th>
                 <th scope="col" class="px-6 py-4">Slug</th>
                 <th scope="col" class="px-6 py-4 text-center">Type</th>
                 <th scope="col" class="px-6 py-4 text-center">Order</th>
@@ -125,9 +124,6 @@ import { ConfirmDialogComponent } from '../../../shared';
                   <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
                     <td class="px-6 py-4">
                       <div class="font-semibold text-slate-900 dark:text-white">{{ cat.name.en }}</div>
-                      @if (cat.name.kh) {
-                        <div class="text-xs text-slate-400 mt-0.5">{{ cat.name.kh }}</div>
-                      }
                       @if (cat.description?.en) {
                         <div class="text-xs text-slate-500 line-clamp-1 mt-0.5">{{ cat.description?.en }}</div>
                       }
@@ -213,12 +209,11 @@ import { ConfirmDialogComponent } from '../../../shared';
             </div>
 
             <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()" class="space-y-4">
-              <!-- Name (Bilingual) -->
+              <!-- Category Name -->
               <app-bilingual-field
                 label="Category Name"
                 [required]="true"
                 placeholderEn="e.g. Cloud Computing"
-                placeholderKh="e.g. បច្ចេកវិទ្យាពពក"
                 formControlName="name"
               ></app-bilingual-field>
 
@@ -260,12 +255,11 @@ import { ConfirmDialogComponent } from '../../../shared';
                 </div>
               </div>
 
-              <!-- Description (Bilingual) -->
+              <!-- Description -->
               <app-bilingual-field
                 label="Description"
                 fieldType="textarea"
                 placeholderEn="Short description of this category..."
-                placeholderKh="ការពិពណ៌នាខ្លី..."
                 formControlName="description"
                 [rows]="2"
               ></app-bilingual-field>
@@ -310,7 +304,7 @@ import { ConfirmDialogComponent } from '../../../shared';
 export class CategoryListComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly notificationService = inject(NotificationService);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly fb = inject(FormBuilder);
   private syncSub?: Subscription;
 
@@ -454,11 +448,13 @@ export class CategoryListComponent implements OnInit, OnDestroy {
     const payload: Partial<Category> = {
       name: {
         en: formVal.name.en,
-        kh: formVal.name.kh || formVal.name.en,
+        kh: formVal.name.en,
       },
       slug: formVal.slug,
       type: formVal.type,
-      description: formVal.description,
+      description: formVal.description?.en
+        ? { en: formVal.description.en, kh: formVal.description.en }
+        : undefined,
       order: Number(formVal.order) || 0,
     };
 
@@ -502,17 +498,15 @@ export class CategoryListComponent implements OnInit, OnDestroy {
       ? String((rawId as { $oid: unknown }).$oid)
       : String(rawId || '');
 
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
+    this.confirmDialog
+      .confirm({
         title: 'Delete Category',
         message: `Are you sure you want to delete category "${cat.name.en}"? It must not be referenced by projects or articles.`,
         confirmText: 'Yes, Delete',
         cancelText: 'Cancel',
         isDestructive: true,
-      },
-    });
-
-    dialogRef?.afterClosed()?.subscribe((confirmed: boolean) => {
+      })
+      .subscribe((confirmed: boolean) => {
       if (confirmed && catId) {
         this.portfolioService.deleteAdminCategory(catId).subscribe({
           next: () => {

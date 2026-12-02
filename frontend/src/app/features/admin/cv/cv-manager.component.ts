@@ -1,11 +1,10 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { LanguageService } from '../../../core/services/language.service';
-import { ConfirmDialogComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-cv-manager',
@@ -57,9 +56,6 @@ import { ConfirmDialogComponent } from '../../../shared';
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300" [class.font-khmer]="isKhmer()">
                       {{ isKhmer() ? 'សកម្ម' : 'Active' }}
                     </span>
-                  </div>
-                  <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono truncate max-w-sm">
-                    {{ cvDisplayUrl() }}
                   </div>
                   @if (currentCv()?.updatedAt) {
                     <div class="text-xs text-slate-400 mt-1" [class.font-khmer]="isKhmer()">
@@ -183,7 +179,7 @@ import { ConfirmDialogComponent } from '../../../shared';
 export class CvManagerComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly notificationService = inject(NotificationService);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private syncSub?: Subscription;
   public readonly languageService = inject(LanguageService, { optional: true });
   public readonly isKhmer = computed(() => this.languageService?.isKhmer() ?? false);
@@ -294,17 +290,15 @@ export class CvManagerComponent implements OnInit, OnDestroy {
   }
 
   public onDeleteCv(): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
+    this.confirmDialog
+      .confirm({
         title: 'Delete Active CV',
         message: 'Are you sure you want to remove the active CV? Visitors will not be able to download your resume until a new PDF is uploaded.',
         confirmText: 'Yes, Delete',
         cancelText: 'Cancel',
         isDestructive: true,
-      },
-    });
-
-    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      })
+      .subscribe((confirmed: boolean) => {
       if (confirmed) {
         this.portfolioService.deleteAdminCv().subscribe({
           next: () => {

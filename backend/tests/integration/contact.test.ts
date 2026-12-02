@@ -1,6 +1,9 @@
 import request from 'supertest';
+import mongoose from 'mongoose';
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import app from '../../src/app';
+import Message from '../../src/models/Message';
+import Settings from '../../src/models/Settings';
 import messageService from '../../src/services/message.service';
 import emailService from '../../src/services/email.service';
 
@@ -105,17 +108,36 @@ describe('Contact Form API Integration Tests (POST /api/v1/contact)', () => {
       ipAddress: '127.0.0.1',
     };
 
+    const originalReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+    Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true });
+    jest.spyOn(Settings, 'findOne').mockResolvedValue(null as any);
+    const updateSpy = jest.spyOn(Message, 'findByIdAndUpdate').mockResolvedValue(mockCreatedMessage);
     jest.spyOn(messageService, 'create').mockResolvedValue(mockCreatedMessage);
     jest.spyOn(emailService, 'sendContactNotification').mockRejectedValue(new Error('SMTP down'));
 
-    const res = await request(app)
-      .post('/api/v1/contact')
-      .send(validPayload);
+    try {
+      const res = await request(app)
+        .post('/api/v1/contact')
+        .send(validPayload);
 
-    // API should still succeed with 201
-    expect(res.status).toBe(201);
-    expect(res.body.success).toBe(true);
-    expect(messageService.create).toHaveBeenCalled();
+      // Flush background promise microtasks
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      // API should still succeed with 201 and record failure on the Message document
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(messageService.create).toHaveBeenCalled();
+      expect(updateSpy).toHaveBeenCalledWith('6abc2f77ed5966aa1b87e298', {
+        emailDeliveryStatus: 'failed',
+        emailDeliveryError: 'SMTP down',
+      });
+    } finally {
+      if (originalReadyState) {
+        Object.defineProperty(mongoose.connection, 'readyState', originalReadyState);
+      } else {
+        Object.defineProperty(mongoose.connection, 'readyState', { value: 0, configurable: true });
+      }
+    }
   });
 
   it('should enforce rate limiting and return 429 when max 5 submissions is exceeded', async () => {

@@ -25,20 +25,60 @@ export class SeoService {
   readonly defaultTitle = 'Dim Sareach | Full Stack Developer & Software Engineer';
   readonly defaultDescription =
     'Portfolio of Dim Sareach, a Full Stack Developer specializing in modern web applications, Angular, TypeScript, Node.js, and cloud architecture.';
-  readonly defaultImage = '/assets/images/og-preview.png';
+  readonly defaultImage = '/favicon-512x512.png';
   readonly siteName = 'Dim Sareach Portfolio';
+
+  private configuredSiteTitle?: string;
+  private configuredSiteDescription?: string;
+
+  /**
+   * Resolve a relative path to an absolute URL using the active document origin
+   */
+  resolveAbsoluteUrl(pathOrUrl: string): string {
+    if (!pathOrUrl) return '';
+    if (/^https?:\/\//i.test(pathOrUrl)) {
+      return pathOrUrl;
+    }
+    const origin = this.document?.location?.origin;
+    if (!origin || origin === 'null') {
+      return pathOrUrl;
+    }
+    const normalizedPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+    return `${origin}${normalizedPath}`;
+  }
+
+  private getCleanCurrentUrl(): string {
+    const loc = this.document?.location;
+    if (!loc) return '';
+    if (loc.origin && loc.origin !== 'null') {
+      return `${loc.origin}${loc.pathname}`;
+    }
+    return loc.href || '';
+  }
+
+  /**
+   * Apply live SEO defaults loaded from Admin System Settings
+   */
+  applySiteSettings(siteTitle?: string, siteDescription?: string): void {
+    this.configuredSiteTitle = siteTitle?.trim() || undefined;
+    this.configuredSiteDescription = siteDescription?.trim() || undefined;
+  }
 
   /**
    * Update full SEO metadata for a route or dynamic entity
    */
   updateMetaTags(config: SeoConfig = {}): void {
+    const baseTitle = this.configuredSiteTitle || this.defaultTitle;
+    const baseDescription = this.configuredSiteDescription || this.defaultDescription;
+    const siteBrand = this.configuredSiteTitle ? this.configuredSiteTitle.split('|').pop()?.trim() || this.configuredSiteTitle : 'Dim Sareach';
     const fullTitle = config.title
-      ? `${config.title} | Dim Sareach`
-      : this.defaultTitle;
-    const description = config.description || this.defaultDescription;
-    const image = config.image || this.defaultImage;
+      ? `${config.title} | ${siteBrand}`
+      : baseTitle;
+    const description = config.description || baseDescription;
+    const rawImage = config.image || this.defaultImage;
+    const image = rawImage ? this.resolveAbsoluteUrl(rawImage) : '';
     const type = config.type || 'website';
-    const currentUrl = config.url || (this.document?.location?.href ?? '');
+    const currentUrl = config.url || this.getCleanCurrentUrl();
 
     // 1. Standard HTML metadata
     this.titleService.setTitle(fullTitle);
@@ -56,7 +96,7 @@ export class SeoService {
     });
 
     // 2. Open Graph metadata
-    this.metaService.updateTag({ property: 'og:site_name', content: this.siteName });
+    this.metaService.updateTag({ property: 'og:site_name', content: this.configuredSiteTitle || this.siteName });
     this.metaService.updateTag({ property: 'og:title', content: fullTitle });
     this.metaService.updateTag({ property: 'og:description', content: description });
     this.metaService.updateTag({ property: 'og:type', content: type });
@@ -117,5 +157,35 @@ export class SeoService {
       name: 'robots',
       content: 'noindex, nofollow',
     });
+  }
+
+  /**
+   * Inject or update a JSON-LD structured data script tag in document head
+   */
+  setStructuredData(
+    schema: Record<string, unknown> | Record<string, unknown>[],
+    id = 'seo-structured-data',
+  ): void {
+    if (!this.document?.head) return;
+
+    let script = this.document.getElementById(id) as HTMLScriptElement | null;
+    if (!script) {
+      script = this.document.createElement('script');
+      script.type = 'application/ld+json';
+      script.id = id;
+      this.document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(schema);
+  }
+
+  /**
+   * Remove a previously injected JSON-LD structured data script tag
+   */
+  removeStructuredData(id = 'seo-structured-data'): void {
+    if (!this.document) return;
+    const script = this.document.getElementById(id);
+    if (script) {
+      script.remove();
+    }
   }
 }

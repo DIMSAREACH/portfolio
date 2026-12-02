@@ -9,3 +9,5 @@ export * from './header/header.component';
 export * from './footer/footer.component';
 export * from './project-card/project-card.component';
 export * from './alert-message/alert-message.component';
+export * from './hero-scene-3d/hero-scene-3d.component';
+export * from './skills-globe-3d/skills-globe-3d.component';

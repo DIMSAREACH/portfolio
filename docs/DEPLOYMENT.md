@@ -121,6 +121,8 @@ Before deploying to production, secure the following third-party provider accoun
 | `JWT_ACCESS_EXPIRATION` | `15m` |
 | `JWT_REFRESH_EXPIRATION`| `7d` |
 | `CORS_ORIGIN` | `https://your-portfolio.vercel.app,https://yourdomain.com` |
+| `SITE_URL` | `https://your-portfolio.vercel.app` (or your custom domain — used for `sitemap.xml` and Open Graph tags) |
+| `NODE_VERSION` | `24.11.0` (matches `render.yaml` and Angular/Node 24 compatibility) |
 | `RATE_LIMIT_WINDOW_MS` | `900000` |
 | `RATE_LIMIT_MAX_REQUESTS` | `100` |
 | `LOG_LEVEL` | `info` |
@@ -148,23 +150,19 @@ Before deploying to production, secure the following third-party provider accoun
 
 ### 3.4. Phase 4: Frontend Deployment (Vercel)
 
-1. In [`frontend/src/environments/environment.prod.ts`](file:///d:/Year4/S2/Build%20Own%20Project/Portfolio/frontend/src/environments/environment.prod.ts), ensure `apiUrl` points to your Render backend:
-   ```typescript
-   export const environment = {
-     production: true,
-     apiUrl: 'https://portfolio-backend.onrender.com/api/v1',
-   };
-   ```
-2. Push your changes to Git (`git push origin main`).
-3. Sign in to [Vercel](https://vercel.com) and click **Add New...** -> **Project**.
-4. Import your GitHub repository `portfolio`.
-5. Configure the deployment:
+1. Keep `frontend/src/environments/environment.prod.ts` using the relative API path (`apiUrl: '/api/v1'`) so auth refresh cookies remain first-party (same-origin) across all browsers.
+2. In `frontend/vercel.json`, verify that the proxy destination URLs match your live Render service URL (default: `https://portfolio-backend.onrender.com`). Vercel proxies `/api/:path*`, `/sitemap.xml`, `/robots.txt`, and social-crawler `/projects/:slug` previews directly to Render.
+3. Push your changes to Git (`git push origin main`).
+4. Sign in to [Vercel](https://vercel.com) and click **Add New...** -> **Project**.
+5. Import your GitHub repository `portfolio`.
+6. Configure the deployment:
    - **Framework Preset:** `Angular`
    - **Root Directory:** `frontend`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist/frontend/browser`
-6. Click **Deploy**. Vercel will install dependencies, build the production bundle, and publish to global edge CDN nodes.
-7. Vercel automatically respects [`frontend/vercel.json`](file:///d:/Year4/S2/Build%20Own%20Project/Portfolio/frontend/vercel.json) to rewrite all routes to `index.html` for client-side routing and apply immutable asset caching.
+   - **Node.js Version:** `24.x` (or `22.x`)
+7. Click **Deploy**. Vercel will install dependencies, build the production bundle, and publish to global edge CDN nodes.
+8. Vercel automatically respects `frontend/vercel.json` to proxy API/SEO endpoints, rewrite SPA routes to `/`, and apply security + immutable asset caching headers.
 
 ---
 

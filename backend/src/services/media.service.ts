@@ -5,9 +5,10 @@ import r2Service from './r2.service';
 import { NotFoundError, ValidationError } from '../utils/AppError';
 import { getPaginationParams, buildPaginationMetadata } from '../utils/pagination';
 import { PaginatedData } from '../utils/apiResponse';
-import logger from '../utils/logger';
 import { BilingualField } from '../types';
 import { escapeRegex } from '../utils/sanitize';
+import { optimizeImageBuffer } from '../utils/imageOptimizer';
+import { deleteAssetByPublicIdOrUrl } from '../utils/storageCleanup';
 
 export interface MediaListQuery {
   page?: string | number;
@@ -83,11 +84,24 @@ export class MediaService {
       const isVideo = file.mimetype.startsWith('video/');
       const isPdf = file.mimetype === 'application/pdf';
       const resourceType = isVideo ? 'video' : isPdf ? 'raw' : 'image';
+      let bufferToUpload = file.buffer;
+      let uploadOriginalName = file.originalname;
+      let uploadMimeType = file.mimetype;
+
+      if (resourceType === 'image') {
+        const result = await optimizeImageBuffer(file.buffer);
+        bufferToUpload = result.buffer;
+        if (result.optimized) {
+          uploadOriginalName = file.originalname.replace(/\.[^.]+$/, '') + '.webp';
+          uploadMimeType = 'image/webp';
+        }
+      }
+
       uploadResult = await r2Service.uploadBuffer(
-        file.buffer,
+        bufferToUpload,
         folder,
-        file.originalname,
-        file.mimetype,
+        uploadOriginalName,
+        uploadMimeType,
         resourceType,
       );
     } else {
@@ -118,20 +132,7 @@ export class MediaService {
       throw new NotFoundError(`Media with ID ${id} not found`);
     }
 
-    try {
-      if (
-        r2Service.isAvailable() &&
-        (media.publicId.includes('/') ||
-          media.url.includes('.r2.dev') ||
-          media.url.includes('r2.cloudflarestorage.com'))
-      ) {
-        await r2Service.deleteFile(media.publicId);
-      } else {
-        await cloudinaryService.deleteFile(media.publicId);
-      }
-    } catch (err) {
-      logger.warn(`Could not delete storage file (${media.publicId}):`, err);
-    }
+    await deleteAssetByPublicIdOrUrl(media.publicId, media.url, 'image');
 
     await Media.findByIdAndDelete(id);
   }
@@ -166,20 +167,7 @@ export class CvService {
 
     // If an existing CV is registered, clean it up from storage
     if (settings.cvFile?.publicId) {
-      try {
-        if (
-          r2Service.isAvailable() &&
-          (settings.cvFile.publicId.includes('/') ||
-            settings.cvFile.url?.includes('.r2.dev') ||
-            settings.cvFile.url?.includes('r2.cloudflarestorage.com'))
-        ) {
-          await r2Service.deleteFile(settings.cvFile.publicId);
-        } else {
-          await cloudinaryService.deleteFile(settings.cvFile.publicId, 'raw');
-        }
-      } catch (err) {
-        logger.warn(`Could not delete old storage CV (${settings.cvFile.publicId}):`, err);
-      }
+      await deleteAssetByPublicIdOrUrl(settings.cvFile.publicId, settings.cvFile.url, 'raw');
     }
 
     let uploadResult: { secureUrl: string; publicId: string };
@@ -217,20 +205,7 @@ export class CvService {
       throw new NotFoundError('No active CV found to delete');
     }
 
-    try {
-      if (
-        r2Service.isAvailable() &&
-        (settings.cvFile.publicId.includes('/') ||
-          settings.cvFile.url?.includes('.r2.dev') ||
-          settings.cvFile.url?.includes('r2.cloudflarestorage.com'))
-      ) {
-        await r2Service.deleteFile(settings.cvFile.publicId);
-      } else {
-        await cloudinaryService.deleteFile(settings.cvFile.publicId, 'raw');
-      }
-    } catch (err) {
-      logger.warn(`Could not delete storage CV (${settings.cvFile.publicId}):`, err);
-    }
+    await deleteAssetByPublicIdOrUrl(settings.cvFile.publicId, settings.cvFile.url, 'raw');
 
     settings.cvFile = undefined;
     settings.enableCvDownload = false;

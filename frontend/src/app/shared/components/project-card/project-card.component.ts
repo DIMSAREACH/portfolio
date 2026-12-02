@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Project, Category } from '../../../core/models';
 import { LanguageService } from '../../../core/services/language.service';
 import { LocalizePipe } from '../../pipes';
+import { Tilt3dDirective } from '../../directives/tilt-3d.directive';
 
 @Component({
   selector: 'app-project-card',
@@ -15,12 +16,16 @@ import { LocalizePipe } from '../../pipes';
     CommonModule,
     RouterLink,
     LocalizePipe,
+    Tilt3dDirective,
   ],
   template: `
     @if (viewMode === 'list') {
       <!-- ================= LIST / ARCHITECTURAL VIEW ================= -->
       <article
-        class="card-interactive group flex flex-col md:flex-row items-stretch rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 overflow-hidden shadow-sm hover:shadow-xl hover:border-indigo-400 dark:hover:border-indigo-500/60 transition-all duration-300 backdrop-blur-md w-full"
+        appTilt3d
+        [tiltMaxAngle]="2"
+        [tiltScale]="1.004"
+        class="card-interactive group flex flex-col md:flex-row items-stretch rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 overflow-hidden shadow-sm hover:shadow-xl hover:border-indigo-400 dark:hover:border-indigo-500/60 backdrop-blur-md w-full"
       >
         <!-- Thumbnail Banner -->
         <div class="relative w-full md:w-80 lg:w-96 h-56 md:h-auto overflow-hidden flex-shrink-0 bg-slate-100 dark:bg-slate-800">
@@ -155,7 +160,10 @@ import { LocalizePipe } from '../../pipes';
     } @else {
       <!-- ================= GRID VIEW ================= -->
       <article
-        class="card-interactive group relative flex flex-col justify-between rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 overflow-hidden shadow-sm hover:shadow-2xl hover:border-indigo-400 dark:hover:border-indigo-500/60 transition-all duration-300 h-full backdrop-blur-md"
+        appTilt3d
+        [tiltMaxAngle]="4"
+        [tiltScale]="1.008"
+        class="card-interactive group relative flex flex-col justify-between rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 overflow-hidden shadow-sm hover:shadow-2xl hover:border-indigo-400 dark:hover:border-indigo-500/60 h-full backdrop-blur-md"
       >
         <!-- Card Header Banner -->
         <div class="relative w-full h-48 sm:h-52 md:h-56 bg-slate-100 dark:bg-slate-800 overflow-hidden">

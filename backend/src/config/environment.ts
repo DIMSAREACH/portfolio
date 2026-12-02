@@ -5,6 +5,7 @@ export interface Config {
   NODE_ENV: 'development' | 'production' | 'test';
   PORT: number;
   CORS_ORIGIN: string;
+  SITE_URL?: string;
   DATABASE_URL: string;
   JWT_SECRET: string;
   JWT_REFRESH_SECRET: string;
@@ -21,9 +22,6 @@ export interface Config {
   RATE_LIMIT_WINDOW_MS: number;
   RATE_LIMIT_MAX_REQUESTS: number;
   LOG_LEVEL: string;
-  FIREBASE_PROJECT_ID?: string;
-  FIREBASE_CLIENT_EMAIL?: string;
-  FIREBASE_PRIVATE_KEY?: string;
   R2_ACCOUNT_ID?: string;
   R2_ACCESS_KEY_ID?: string;
   R2_SECRET_ACCESS_KEY?: string;
@@ -56,11 +54,23 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     );
   }
 
-  // Security guard: Prevent deploying to production with default development secrets
+  // Security guard: Prevent deploying to production with default or weak development secrets
   if (env.NODE_ENV === 'production') {
-    if (jwtSecret.includes('change-this') || jwtRefreshSecret.includes('change-this')) {
+    const isWeakSecret = (secret: string): boolean =>
+      secret.length < 32 ||
+      secret.includes('change-this') ||
+      secret.startsWith('your_') ||
+      secret.startsWith('your-');
+
+    if (isWeakSecret(jwtSecret) || isWeakSecret(jwtRefreshSecret)) {
       throw new Error(
-        'SECURITY VIOLATION: Default development JWT secrets cannot be used in production. Please set unique, cryptographically strong secrets in your production environment variables.',
+        'SECURITY VIOLATION: Default development JWT secrets cannot be used in production. Please set unique, cryptographically strong secrets (at least 32 characters) in your production environment variables.',
+      );
+    }
+
+    if (jwtSecret === jwtRefreshSecret) {
+      throw new Error(
+        'SECURITY VIOLATION: JWT_SECRET and JWT_REFRESH_SECRET must be distinct in production.',
       );
     }
   }
@@ -69,6 +79,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     NODE_ENV: (env.NODE_ENV as Config['NODE_ENV']) || 'development',
     PORT: env.PORT ? parseInt(env.PORT, 10) : 3000,
     CORS_ORIGIN: env.CORS_ORIGIN || 'http://localhost:4200',
+    SITE_URL: env.SITE_URL ? env.SITE_URL.trim().replace(/\/+$/, '') : '',
     DATABASE_URL: databaseUrl,
     JWT_SECRET: jwtSecret,
     JWT_REFRESH_SECRET: jwtRefreshSecret,
@@ -89,9 +100,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       ? parseInt(env.RATE_LIMIT_MAX_REQUESTS, 10)
       : 100,
     LOG_LEVEL: env.LOG_LEVEL || 'debug',
-    FIREBASE_PROJECT_ID: env.FIREBASE_PROJECT_ID || '',
-    FIREBASE_CLIENT_EMAIL: env.FIREBASE_CLIENT_EMAIL || '',
-    FIREBASE_PRIVATE_KEY: env.FIREBASE_PRIVATE_KEY || '',
     R2_ACCOUNT_ID: env.R2_ACCOUNT_ID || '',
     R2_ACCESS_KEY_ID: env.R2_ACCESS_KEY_ID || '',
     R2_SECRET_ACCESS_KEY: env.R2_SECRET_ACCESS_KEY || '',
