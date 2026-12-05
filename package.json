@@ -13,7 +13,6 @@
     "ci:changed": "node scripts/ci.mjs --changed --deploy-check",
     "ci:quick": "node scripts/ci.mjs --skip-build --deploy-check",
     "ci:audit": "node scripts/ci.mjs --audit",
-    "deploy:check": "node scripts/ci.mjs --deploy-check --only-deploy-check",
-    "hooks:install": "git config core.hooksPath .githooks"
+    "deploy:check": "node scripts/ci.mjs --deploy-check --only-deploy-check"
   }
 }
