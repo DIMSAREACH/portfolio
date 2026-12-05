@@ -5,15 +5,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://portfolio-backend.onrender.com/api/:path*"
+      "destination": "https://portfolio-backend-production-f012d1b6.up.railway.app/api/:path*"
     },
     {
       "source": "/sitemap.xml",
-      "destination": "https://portfolio-backend.onrender.com/sitemap.xml"
+      "destination": "https://portfolio-backend-production-f012d1b6.up.railway.app/sitemap.xml"
     },
     {
       "source": "/robots.txt",
-      "destination": "https://portfolio-backend.onrender.com/robots.txt"
+      "destination": "https://portfolio-backend-production-f012d1b6.up.railway.app/robots.txt"
     },
     {
       "source": "/projects/:slug",
@@ -24,7 +24,7 @@
           "value": ".*(facebookexternalhit|Twitterbot|LinkedInBot|TelegramBot|WhatsApp|Slackbot|Discordbot|Pinterest|Embedly|Iframely|vkShare).*"
         }
       ],
-      "destination": "https://portfolio-backend.onrender.com/api/v1/seo/projects/:slug"
+      "destination": "https://portfolio-backend-production-f012d1b6.up.railway.app/api/v1/seo/projects/:slug"
     },
     {
       "source": "/(.*)",
