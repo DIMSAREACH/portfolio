@@ -1,0 +1,19 @@
+{
+  "name": "portfolio-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local CI/CD workspace scripts for Developer Portfolio (Angular + Node/Express + Vercel + Render)",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "ci": "node scripts/ci.mjs --deploy-check",
+    "ci:backend": "node scripts/ci.mjs --backend",
+    "ci:frontend": "node scripts/ci.mjs --frontend",
+    "ci:changed": "node scripts/ci.mjs --changed --deploy-check",
+    "ci:quick": "node scripts/ci.mjs --skip-build --deploy-check",
+    "ci:audit": "node scripts/ci.mjs --audit",
+    "deploy:check": "node scripts/ci.mjs --deploy-check --only-deploy-check",
+    "hooks:install": "git config core.hooksPath .githooks"
+  }
+}

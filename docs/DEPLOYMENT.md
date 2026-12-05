@@ -192,6 +192,25 @@ If hosting on a single Linux VPS (Ubuntu/Debian) using Docker Compose:
 
 ---
 
+### 3.6. Continuous Integration & Deployment (CI/CD)
+
+This repository uses a **zero-cost CI/CD workflow** with automated local pre-push verification and Git-driven cloud deployments (no paid GitHub Actions minutes required):
+
+- **CI (Automated Pre-Push Gate):**
+  - Run `npm run hooks:install` once after cloning to activate `.githooks/pre-push`.
+  - Every `git push` automatically runs `node scripts/ci.mjs --changed --deploy-check` to validate `frontend/vercel.json`, `render.yaml`, ESLint, unit/integration tests, and production builds for modified stacks before code reaches `origin/main`.
+  - Useful root commands:
+    - `npm run ci` — full backend + frontend lint, tests, builds, and deploy config validation
+    - `npm run ci:backend` / `npm run ci:frontend` — run a single stack
+    - `npm run ci:quick` — fast lint + tests without build
+    - `npm run deploy:check` — validate `frontend/vercel.json` and `render.yaml`
+    - `CI_FULL=1 git push` — force full CI across both stacks on push
+- **CD (Automatic Production Deployment on Push to `main`):**
+  - **Frontend:** Vercel automatically builds and deploys `frontend/` (`dist/frontend/browser`) using `frontend/vercel.json`.
+  - **Backend:** Render automatically builds and deploys `backend/` (`npm ci && npm run build`) using `render.yaml` with health check `/api/v1/health`.
+
+---
+
 ## 4. HTTPS, Domain & DNS Configuration
 
 To bind your custom domain (e.g., `yourdomain.com`) and API subdomain (`api.yourdomain.com`):
