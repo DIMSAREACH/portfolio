@@ -166,40 +166,29 @@ Before deploying to production, secure the following third-party provider accoun
 
 ---
 
-### 3.5. Phase 5: Self-Hosted Linux VPS Docker Deployment (Automatic HTTPS via Caddy)
+### 3.5. Phase 5: Self-Hosted Docker Deployment (Alternative Option)
 
-To host the entire portfolio (Angular + Nginx + Node/Express + Automatic Let's Encrypt SSL) on an Ubuntu/Debian Linux VPS using your MongoDB Atlas cluster & Cloudflare R2:
+If hosting on a single Linux VPS (Ubuntu/Debian) using Docker Compose:
 
-1. Install Docker Engine & Docker Compose on your VPS (open inbound TCP ports `22`, `80`, `443` in firewall):
+1. Clone repository on VPS:
    ```bash
-   curl -fsSL https://get.docker.com | sh
+   git clone https://github.com/DIMSAREACH/portfolio.git /var/www/portfolio
+   cd /var/www/portfolio
    ```
-2. Clone repository on VPS:
+2. Copy and populate the production environment file:
    ```bash
-   git clone https://github.com/DIMSAREACH/portfolio.git /opt/portfolio
-   cd /opt/portfolio
-   ```
-3. Point your domain DNS **`A` record** (`@` and `www`) to your VPS public IPv4 address.
-4. Create the root `.env` (for Caddy automatic SSL) and `backend/.env` (with MongoDB Atlas `DATABASE_URL`, strong `JWT_SECRET` / `JWT_REFRESH_SECRET`, `R2_*`, `RESEND_API_KEY`, `CORS_ORIGIN=https://yourdomain.com`, `SITE_URL=https://yourdomain.com`):
-   ```bash
-   echo "DOMAIN=yourdomain.com" > .env
    cp .env.example backend/.env
    nano backend/.env
    ```
-5. Build and launch the production VPS stack in detached mode:
+3. Build and launch all services in detached mode:
    ```bash
-   docker compose -f docker-compose.vps.yml up --build -d
+   docker compose up --build -d
    ```
-6. Verify container health and seed the database (first time only):
+4. Verify container statuses and health probes:
    ```bash
-   docker compose -f docker-compose.vps.yml ps
-   docker compose -f docker-compose.vps.yml exec backend npm run seed
+   docker compose ps
+   # Both portfolio-backend and portfolio-frontend should show (healthy)
    ```
-7. To deploy updates later:
-   ```bash
-   cd /opt/portfolio && git pull origin main && docker compose -f docker-compose.vps.yml up --build -d
-   ```
-*(For local/offline Docker testing with a bundled local MongoDB container instead of Atlas, use `docker compose up --build -d` with `docker-compose.yml`.)*
 
 ---
 
