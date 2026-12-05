@@ -118,7 +118,24 @@ function validateDeployConfigs() {
     }
   }
 
-  // 3. Ensure locked GitHub Actions auto-triggers are not accidentally reintroduced
+  // 3. Validate Linux VPS Docker Compose + Caddyfile
+  const vpsComposePath = resolve(ROOT, 'docker-compose.vps.yml');
+  const caddyPath = resolve(ROOT, 'Caddyfile');
+  if (!existsSync(vpsComposePath)) {
+    errors.push('Missing docker-compose.vps.yml');
+  } else {
+    const vpsContent = readFileSync(vpsComposePath, 'utf8');
+    for (const snippet of ['caddy:2-alpine', './Caddyfile:/etc/caddy/Caddyfile:ro', '/api/v1/health/ready']) {
+      if (!vpsContent.includes(snippet)) {
+        errors.push(`docker-compose.vps.yml: missing required configuration "${snippet}"`);
+      }
+    }
+  }
+  if (!existsSync(caddyPath)) {
+    errors.push('Missing Caddyfile');
+  }
+
+  // 4. Ensure locked GitHub Actions auto-triggers are not accidentally reintroduced
   const lockedCiPath = resolve(ROOT, '.github', 'workflows', 'ci.yml');
   if (existsSync(lockedCiPath)) {
     const ciContent = readFileSync(lockedCiPath, 'utf8');
@@ -138,6 +155,7 @@ function validateDeployConfigs() {
 
   console.log(c('green', '  ✔ frontend/vercel.json valid (Angular + API proxy + SPA fallback)'));
   console.log(c('green', '  ✔ render.yaml valid (Node service + healthCheckPath /api/v1/health)'));
+  console.log(c('green', '  ✔ docker-compose.vps.yml + Caddyfile valid (VPS Docker + Auto HTTPS)'));
   return true;
 }
 

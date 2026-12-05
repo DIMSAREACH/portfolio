@@ -33,7 +33,7 @@ services:
       - PORT=3000
       - DATABASE_URL=mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongo:27017/portfolio?authSource=admin
       - MONGODB_URI=mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongo:27017/portfolio?authSource=admin
-      - CORS_ORIGIN=http://localhost,http://localhost:80,http://127.0.0.1
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost,http://localhost:80,http://127.0.0.1}
       - RATE_LIMIT_WINDOW_MS=900000
       - RATE_LIMIT_MAX_REQUESTS=300
     volumes:
