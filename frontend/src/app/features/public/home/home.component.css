@@ -1,3 +1,71 @@
+/* Angkor Wat Hero Background & Theme-Aware Readability Overlays */
+.hero-angkor-bg-img {
+  opacity: 0.45;
+  filter: saturate(1.08);
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
+:host-context(.dark) .hero-angkor-bg-img {
+  opacity: 0.5;
+  filter: saturate(1.12) brightness(0.84);
+}
+
+.hero-angkor-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(255, 255, 255, 0.84) 84%,
+    #ffffff 100%
+  );
+}
+
+:host-context(.dark) .hero-angkor-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(2, 6, 23, 0.64) 0%,
+    rgba(2, 6, 23, 0.52) 50%,
+    rgba(2, 6, 23, 0.86) 84%,
+    #020617 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .hero-angkor-overlay {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.5) 48%,
+        rgba(255, 255, 255, 0.22) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.06) 55%,
+        rgba(255, 255, 255, 0.8) 84%,
+        #ffffff 100%
+      );
+  }
+
+  :host-context(.dark) .hero-angkor-overlay {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(2, 6, 23, 0.78) 0%,
+        rgba(2, 6, 23, 0.48) 50%,
+        rgba(2, 6, 23, 0.24) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(2, 6, 23, 0.28) 0%,
+        rgba(2, 6, 23, 0.08) 55%,
+        rgba(2, 6, 23, 0.84) 84%,
+        #020617 100%
+      );
+  }
+}
+
 /* Ambient Glows & Background Elements */
 .hero-glow {
   background: radial-gradient(

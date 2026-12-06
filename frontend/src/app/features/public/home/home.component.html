@@ -1,9 +1,22 @@
 <div class="relative overflow-hidden">
-  <!-- AMBIENT TOP LIGHTING GLOWS + INTERACTIVE 3D WEBGL HERO SCENE -->
-  <div class="absolute top-0 inset-x-0 h-[100vh] min-h-[680px] max-h-[1040px] pointer-events-none z-0 overflow-hidden hero-3d-mask">
-    @defer (on timer(1200ms)) {
-      <app-hero-scene-3d mode="hero" [intensity]="1"></app-hero-scene-3d>
-    }
+  <!-- HERO ANGKOR WAT SUNRISE ARTWORK BACKGROUND -->
+  <div
+    class="absolute top-0 inset-x-0 h-[100vh] min-h-[680px] max-h-[1040px] pointer-events-none z-0 overflow-hidden select-none"
+    aria-hidden="true"
+  >
+    <img
+      src="assets/hero-angkor-bg.webp"
+      srcset="assets/hero-angkor-bg-mobile.webp 640w, assets/hero-angkor-bg.webp 1280w"
+      sizes="100vw"
+      alt=""
+      width="1280"
+      height="720"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+      class="w-full h-full object-cover object-center hero-angkor-bg-img"
+    />
+    <div class="absolute inset-0 hero-angkor-overlay"></div>
   </div>
   <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[650px] pointer-events-none hero-glow -z-10"></div>
   <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-500/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
