@@ -1,0 +1,32 @@
+{
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "Dim Sareach Portfolio",
+    "identifier": "urn:air:dimsareach.site:catalog:root",
+    "url": "https://www.dimsareach.site"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:dimsareach.site:docs:llms-overview",
+      "displayName": "Dim Sareach Portfolio Overview (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://www.dimsareach.site/llms.txt",
+      "description": "Structured summary of Dim Sareach's software engineering portfolio, featured projects, verified technical stack, and contact links.",
+      "representativeQueries": [
+        "Who is Dim Sareach and what projects has he built?",
+        "What technologies and programming languages does Dim Sareach specialize in?"
+      ]
+    },
+    {
+      "identifier": "urn:air:dimsareach.site:api:public-projects",
+      "displayName": "Public Projects Catalog API",
+      "type": "application/json",
+      "url": "https://www.dimsareach.site/api/v1/projects",
+      "description": "Read-only JSON feed of published portfolio projects, technologies, and live demo URLs.",
+      "representativeQueries": [
+        "List Dim Sareach's published software projects",
+        "Get technical details for CamTraffic AI and Portfolio CMS Platform"
+      ]
+    }
+  ]
+}
