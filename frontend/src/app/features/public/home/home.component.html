@@ -398,9 +398,9 @@
       </p>
     </div>
 
-    <!-- Interactive 3D Skills Globe Showcase -->
+    <!-- Interactive 3D Skills Globe Showcase (tablet/desktop only; mobile uses the clean bento grid below) -->
     @if (skills().length > 0) {
-      <div class="mb-10 max-w-4xl mx-auto">
+      <div class="hidden md:block mb-10 max-w-4xl mx-auto">
         @defer (on viewport) {
           <app-skills-globe-3d
             [skills]="skills()"

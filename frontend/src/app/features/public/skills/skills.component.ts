@@ -275,9 +275,9 @@ import { AnimateOnScrollModule } from 'primeng/animateonscroll';
         }
       </section>
 
-      <!-- Interactive 3D Skills Globe Showcase -->
+      <!-- Interactive 3D Skills Globe Showcase (tablet/desktop only; mobile uses the clean skill cards below) -->
       @if (!isLoading() && !error() && skills().length > 0) {
-        <section class="space-y-3 animate-fade-in-up delay-200" aria-label="Interactive 3D Skills Globe">
+        <section class="hidden md:block space-y-3 animate-fade-in-up delay-200" aria-label="Interactive 3D Skills Globe">
           <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
