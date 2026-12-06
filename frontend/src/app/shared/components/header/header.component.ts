@@ -23,7 +23,7 @@ interface NavItem {
   template: `
     <header
       [class.header-scrolled]="isScrolled()"
-      class="w-full backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80 transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.3)] relative z-50"
+      class="w-full header-glass backdrop-blur-xl backdrop-saturate-150 bg-white/55 dark:bg-slate-950/45 border-b border-white/35 dark:border-white/10 transition-all duration-300 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.08)] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.35)] relative z-50"
     >
       <div
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
