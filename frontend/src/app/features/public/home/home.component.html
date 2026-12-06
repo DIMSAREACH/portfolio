@@ -1,32 +1,30 @@
 <div class="relative overflow-hidden">
-  <!-- HERO ANGKOR WAT SUNRISE ARTWORK BACKGROUND -->
-  <div
-    class="absolute top-0 inset-x-0 h-[100vh] min-h-[680px] max-h-[1040px] pointer-events-none z-0 overflow-hidden select-none"
-    aria-hidden="true"
-  >
-    <img
-      src="assets/hero-angkor-bg.webp"
-      srcset="assets/hero-angkor-bg-mobile.webp 768w, assets/hero-angkor-bg.webp 1920w, assets/hero-angkor-bg-4k.webp 3840w"
-      sizes="100vw"
-      alt=""
-      width="3840"
-      height="2160"
-      loading="eager"
-      fetchpriority="high"
-      decoding="async"
-      class="w-full h-full object-cover object-center hero-angkor-bg-img"
-    />
-    <div class="absolute inset-0 hero-angkor-overlay"></div>
-  </div>
-  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[650px] pointer-events-none hero-glow -z-10"></div>
-  <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-500/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
-  <div class="absolute top-96 -right-32 w-96 h-96 bg-purple-500/10 dark:bg-purple-500/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
-
-  <!-- HERO SECTION -->
+  <!-- HERO SECTION WITH FULL HD / 4K ANGKOR WAT BACKGROUND -->
   <section
-    class="relative z-10 min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-8 pb-4 md:pt-14 md:pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+    class="relative min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-8 pb-8 md:pt-14 md:pb-10 overflow-hidden"
     aria-label="Hero Introduction"
   >
+    <!-- Full-bleed Angkor Wat background scoped cleanly to the Hero section -->
+    <div
+      class="absolute inset-0 pointer-events-none z-0 overflow-hidden select-none"
+      aria-hidden="true"
+    >
+      <img
+        src="assets/hero-angkor-bg.webp"
+        srcset="assets/hero-angkor-bg-mobile.webp 768w, assets/hero-angkor-bg.webp 1920w, assets/hero-angkor-bg-4k.webp 3840w"
+        sizes="100vw"
+        alt=""
+        width="3840"
+        height="2160"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="w-full h-full object-cover object-center hero-angkor-bg-img"
+      />
+      <div class="absolute inset-0 hero-angkor-overlay"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-between">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center my-auto">
       <!-- Left Column: Copy & Actions -->
       <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
@@ -45,9 +43,9 @@
 
         <!-- Name & Headline -->
         <div class="hero-anim-2 space-y-3">
-          <h1 class="hero-text-shadow text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
-            {{ isKhmer() ? 'សួស្តី ខ្ញុំគឺ' : "Hi, I'm" }}
-            <span class="bg-gradient-to-r from-amber-200 via-pink-200 to-indigo-200 bg-clip-text text-transparent">
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
+            <span class="hero-text-shadow">{{ isKhmer() ? 'សួស្តី ខ្ញុំគឺ' : "Hi, I'm" }}</span>
+            <span class="hero-name-gradient inline-block ml-2 bg-gradient-to-r from-amber-200 via-rose-200 to-sky-200 bg-clip-text text-transparent">
               {{ (profile()?.fullName | localize) || 'Dim Sareach' }}
             </span>
           </h1>
@@ -228,10 +226,11 @@
         <i class="pi pi-arrow-down text-xs"></i>
       </div>
     </button>
+    </div>
   </section>
 
   <!-- METRICS & IMPACT BAR -->
-  <section id="metrics-section" class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 scroll-mt-24" aria-label="Key Achievements">
+  <section id="metrics-section" class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-20 scroll-mt-24" aria-label="Key Achievements">
     <div
       pAnimateOnScroll
       enterClass="animate-enter fade-in-10 slide-in-from-b-16 animate-duration-1000"
