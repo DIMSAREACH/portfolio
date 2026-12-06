@@ -284,57 +284,62 @@
     </div>
   </section>
 
-  <!-- UNIFIED 3D WEBGL BACKDROP FOR PROJECTS, SKILLS & PROFESSIONAL JOURNEY -->
-  <div class="relative">
+  <!-- UNIFIED 3D GLASS PRISM BACKDROP FOR PROJECTS, SKILLS & PROFESSIONAL JOURNEY -->
+  <div class="relative sections-3d-stage bg-[#0b1026] dark:bg-[#050816] border-y border-indigo-400/20 py-6">
     <div
-      class="pointer-events-none absolute inset-0 z-0 overflow-x-clip"
+      class="pointer-events-none absolute inset-0 z-0 overflow-x-clip select-none"
       aria-hidden="true"
     >
-      <div class="sticky top-0 h-screen w-full overflow-hidden sections-3d-mask">
-        @defer (on viewport) {
-          <app-hero-scene-3d mode="hero" [intensity]="0.85"></app-hero-scene-3d>
-        } @placeholder {
-          <div class="w-full h-full"></div>
-        }
-        <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-500/15 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-0 -right-24 w-96 h-96 bg-purple-500/10 dark:bg-purple-500/15 rounded-full blur-3xl"></div>
+      <div class="sticky top-0 h-screen w-full overflow-hidden">
+        <img
+          src="assets/sections-3d-bg.webp"
+          srcset="assets/sections-3d-bg-mobile.webp 768w, assets/sections-3d-bg.webp 1920w, assets/sections-3d-bg-4k.webp 3840w"
+          sizes="100vw"
+          alt=""
+          width="3840"
+          height="2160"
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover object-center sections-3d-bg-img"
+        />
+        <div class="absolute inset-0 sections-3d-overlay"></div>
       </div>
     </div>
 
     <!-- FEATURED PROJECTS SHOWCASE -->
     <section class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto" aria-labelledby="featured-projects-title">
-    <div
-      pAnimateOnScroll
-      enterClass="animate-enter fade-in-10 slide-in-from-b-16 animate-duration-1000"
-      leaveClass="animate-leave fade-out-0 animate-duration-100"
-      [threshold]="0.1"
-      class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12"
-    >
-      <div>
-        <div class="inline-flex items-center gap-2 mb-2">
-          <p-tag
-            [value]="isKhmer() ? 'ស្នាដៃគម្រោង' : 'FEATURED SHOWCASE'"
-            [rounded]="true"
-            severity="info"
-            styleClass="text-xs font-bold tracking-wider"
-          ></p-tag>
-        </div>
-        <h2 id="featured-projects-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-          {{ isKhmer() ? 'គម្រោងសំខាន់ៗដែលបានអភិវឌ្ឍ' : 'Architected with Precision' }}
-        </h2>
-        <p class="text-slate-600 dark:text-slate-400 mt-2 max-w-xl text-base" [class.font-khmer]="isKhmer()">
-          {{ isKhmer() ? 'ស្វែងយល់ពីគម្រោងជាក់ស្តែងដែលមានស្ថាបត្យកម្មរឹងមាំ និងដំណើរការលឿន។' : 'Explore end-to-end full-stack architectures, intuitive user interfaces, and robust services.' }}
-        </p>
-      </div>
-
-      <a
-        routerLink="/projects"
-        class="p-button p-button-outlined p-button-rounded self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400"
+      <div
+        pAnimateOnScroll
+        enterClass="animate-enter fade-in-10 slide-in-from-b-16 animate-duration-1000"
+        leaveClass="animate-leave fade-out-0 animate-duration-100"
+        [threshold]="0.1"
+        class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12"
       >
-        <span>{{ isKhmer() ? 'មើលគម្រោងទាំងអស់' : 'View All Projects' }}</span>
-        <i class="pi pi-arrow-right text-xs"></i>
-      </a>
-    </div>
+        <div>
+          <div class="inline-flex items-center gap-2 mb-2">
+            <p-tag
+              [value]="isKhmer() ? 'ស្នាដៃគម្រោង' : 'FEATURED SHOWCASE'"
+              [rounded]="true"
+              severity="info"
+              styleClass="text-xs font-bold tracking-wider"
+            ></p-tag>
+          </div>
+          <h2 id="featured-projects-title" class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            {{ isKhmer() ? 'គម្រោងសំខាន់ៗដែលបានអភិវឌ្ឍ' : 'Architected with Precision' }}
+          </h2>
+          <p class="text-slate-200/90 mt-2 max-w-xl text-base" [class.font-khmer]="isKhmer()">
+            {{ isKhmer() ? 'ស្វែងយល់ពីគម្រោងជាក់ស្តែងដែលមានស្ថាបត្យកម្មរឹងមាំ និងដំណើរការលឿន។' : 'Explore end-to-end full-stack architectures, intuitive user interfaces, and robust services.' }}
+          </p>
+        </div>
+
+        <a
+          routerLink="/projects"
+          class="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/25 hover:border-indigo-300 backdrop-blur-md transition-all no-underline shadow-sm"
+        >
+          <span>{{ isKhmer() ? 'មើលគម្រោងទាំងអស់' : 'View All Projects' }}</span>
+          <i class="pi pi-arrow-right text-xs"></i>
+        </a>
+      </div>
 
     <!-- Projects Carousel Showcase -->
     @if (isLoading()) {
@@ -385,7 +390,7 @@
                 pCarouselPrev
                 type="button"
                 [attr.aria-label]="isKhmer() ? 'គម្រោងមុន' : 'Previous project'"
-                class="w-9 h-9 flex items-center justify-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:opacity-75 cursor-pointer transition-opacity"
+                class="w-9 h-9 flex items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-md cursor-pointer transition-all"
               >
                 <svg data-p-icon="chevron-left" class="w-4 h-4"></svg>
               </button>
@@ -393,7 +398,7 @@
                 pCarouselNext
                 type="button"
                 [attr.aria-label]="isKhmer() ? 'គម្រោងបន្ទាប់' : 'Next project'"
-                class="w-9 h-9 flex items-center justify-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:opacity-75 cursor-pointer transition-opacity"
+                class="w-9 h-9 flex items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-md cursor-pointer transition-all"
               >
                 <svg data-p-icon="chevron-right" class="w-4 h-4"></svg>
               </button>
@@ -419,10 +424,10 @@
         severity="info"
         styleClass="text-xs font-bold tracking-wider mb-2"
       ></p-tag>
-      <h2 id="skills-section-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+      <h2 id="skills-section-title" class="text-3xl sm:text-4xl font-black text-white tracking-tight">
         {{ isKhmer() ? 'ជំនាញបច្ចេកវិទ្យា និងឧបករណ៍' : 'Technical Proficiency & Tools' }}
       </h2>
-      <p class="text-slate-600 dark:text-slate-400 mt-2 text-base" [class.font-khmer]="isKhmer()">
+      <p class="text-slate-200/90 mt-2 text-base" [class.font-khmer]="isKhmer()">
         {{ isKhmer() ? 'បណ្តុំបច្ចេកវិទ្យាដែលខ្ញុំប្រើប្រាស់ជាប្រចាំដើម្បីបង្កើតប្រព័ន្ធប្រកបដោយប្រសិទ្ធភាព។' : 'Specialized across reactive frontend development, resilient backends, cloud databases, and automation.' }}
       </p>
     </div>
@@ -500,10 +505,10 @@
           severity="info"
           styleClass="text-xs font-bold tracking-wider mb-2"
         ></p-tag>
-        <h2 id="experience-timeline-title" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 id="experience-timeline-title" class="text-3xl sm:text-4xl font-black text-white tracking-tight">
           {{ isKhmer() ? 'បទពិសោធន៍ការងារ និងសមិទ្ធផល' : 'Professional Journey' }}
         </h2>
-        <p class="text-slate-600 dark:text-slate-400 mt-2 text-base" [class.font-khmer]="isKhmer()">
+        <p class="text-slate-200/90 mt-2 text-base" [class.font-khmer]="isKhmer()">
           {{ isKhmer() ? 'ដំណើរការកសាងប្រព័ន្ធ និងការចូលរួមក្នុងគម្រោងធំៗ។' : 'Track record of delivering scalable software solutions and leading key technical initiatives.' }}
         </p>
       </div>
@@ -523,7 +528,7 @@
 
           <!-- Opposite Template (Period Date) -->
           <ng-template #opposite let-event>
-            <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+            <div class="text-xs sm:text-sm font-semibold text-indigo-200 whitespace-nowrap">
               {{ event.period }}
             </div>
           </ng-template>
