@@ -29,15 +29,15 @@
   >
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center my-auto">
       <!-- Left Column: Copy & Actions -->
-      <div class="lg:col-span-7 hero-copy-surface rounded-3xl p-6 sm:p-8 space-y-6 text-center lg:text-left">
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
         <!-- Availability Badge -->
         <div class="hero-anim-1 inline-flex items-center">
           <div
-            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300/80 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold shadow-sm backdrop-blur-sm"
+            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/55 border border-emerald-400/50 text-emerald-200 text-xs font-semibold shadow-md backdrop-blur-md"
           >
             <span class="relative flex h-2 w-2">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
             </span>
             <span>{{ isKhmer() ? 'បើកទទួលការងារ និងគម្រោងថ្មីៗ' : 'Available for new opportunities' }}</span>
           </div>
@@ -45,17 +45,17 @@
 
         <!-- Name & Headline -->
         <div class="hero-anim-2 space-y-3">
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+          <h1 class="hero-text-shadow text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
             {{ isKhmer() ? 'សួស្តី ខ្ញុំគឺ' : "Hi, I'm" }}
-            <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
+            <span class="bg-gradient-to-r from-amber-200 via-pink-200 to-indigo-200 bg-clip-text text-transparent">
               {{ (profile()?.fullName | localize) || 'Dim Sareach' }}
             </span>
           </h1>
 
           <!-- Typewriter Animated Role Subtitle (Prevents layout shift) -->
           <div class="min-h-[2.25rem] sm:min-h-[2.5rem] flex items-center justify-center lg:justify-start">
-            <p class="text-xl sm:text-2xl font-semibold text-slate-700 dark:text-slate-300 flex items-center" [class.font-khmer]="isKhmer()">
-              <span class="text-indigo-600 dark:text-indigo-400 font-bold tracking-tight">
+            <p class="hero-text-shadow text-xl sm:text-2xl font-semibold text-white flex items-center" [class.font-khmer]="isKhmer()">
+              <span class="text-amber-200 font-bold tracking-tight">
                 {{ typewriterText() }}
               </span>
               <span class="typewriter-cursor" aria-hidden="true"></span>
@@ -64,7 +64,7 @@
         </div>
 
         <!-- Short Introduction (min-height reserves space to prevent CLS when CMS profile arrives) -->
-        <p class="hero-anim-3 min-h-[5.25rem] sm:min-h-[4.25rem] text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal" [class.font-khmer]="isKhmer()">
+        <p class="hero-anim-3 hero-text-shadow min-h-[5.25rem] sm:min-h-[4.25rem] text-base sm:text-lg text-white/95 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium" [class.font-khmer]="isKhmer()">
           {{ (profile()?.introduction | localize) || 'Passionate developer who enjoys building modern web applications, solving real-world problems, and turning creative ideas into practical digital solutions.' }}
         </p>
 
@@ -105,7 +105,7 @@
         <!-- Connect Links: Synchronized directly from Admin CMS (fixed min-height prevents CLS) -->
         <div class="hero-anim-5 min-h-[3.5rem] flex items-center justify-center lg:justify-start gap-3 pt-3">
           @if (filteredSocialLinks().length > 0) {
-            <span class="text-xs uppercase tracking-wider font-bold text-slate-600 dark:text-slate-400 mr-1">
+            <span class="hero-text-shadow text-xs uppercase tracking-wider font-bold text-white/95 mr-1">
               {{ isKhmer() ? 'បណ្តាញសង្គម:' : 'Connect:' }}
             </span>
             @for (social of filteredSocialLinks(); track social._id || social.platform) {
@@ -218,13 +218,13 @@
       type="button"
       id="scroll-down-btn"
       (click)="scrollToSection('metrics-section')"
-      class="hero-anim-scroll mx-auto mt-4 mb-2 flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-md border border-white/70 dark:border-slate-700/70 shadow-sm opacity-95 hover:opacity-100 transition-all cursor-pointer group focus:outline-none"
+      class="hero-anim-scroll mx-auto flex flex-col items-center gap-2 pt-6 pb-2 opacity-90 hover:opacity-100 transition-all cursor-pointer group focus:outline-none"
       [attr.aria-label]="isKhmer() ? 'អូសចុះក្រោម' : 'Scroll Down'"
     >
-      <span class="text-xs uppercase tracking-widest font-bold text-slate-600 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+      <span class="text-xs uppercase tracking-widest font-bold text-slate-700 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
         {{ isKhmer() ? 'អូសចុះក្រោម' : 'Scroll Down' }}
       </span>
-      <div class="animate-bounce w-9 h-9 rounded-full bg-indigo-600/10 dark:bg-indigo-400/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shadow-sm group-hover:bg-indigo-600 group-hover:text-white transition-all group-hover:scale-110">
+      <div class="animate-bounce w-9 h-9 rounded-full bg-white/85 dark:bg-slate-900/80 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shadow-sm backdrop-blur-sm group-hover:bg-indigo-600 group-hover:text-white transition-all group-hover:scale-110">
         <i class="pi pi-arrow-down text-xs"></i>
       </div>
     </button>
