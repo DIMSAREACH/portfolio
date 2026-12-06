@@ -163,18 +163,22 @@ interface SocialLink {
                 >
                   {{ isKhmer() ? 'បណ្ដាញសង្គម' : 'Connect' }}
                 </h2>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                   @for (social of socialLinks; track social.platform) {
                     <a
                       [href]="social.url"
                       target="_blank"
                       rel="noopener noreferrer"
                       [attr.aria-label]="social.ariaLabel"
-                      class="p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-500 hover:scale-105 transition-all shadow-xs"
+                      [attr.title]="social.platform"
+                      class="footer-social-btn w-10 h-10 inline-flex items-center justify-center rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-100 hover:text-white dark:hover:text-white hover:-translate-y-0.5 hover:scale-105 transition-all duration-200 shadow-xs"
+                      [ngClass]="getSocialHoverClass(social.platform)"
                     >
                       <svg
-                        class="w-4 h-4 fill-currentColor"
+                        class="w-[18px] h-[18px] fill-current"
+                        fill="currentColor"
                         viewBox="0 0 24 24"
+                        aria-hidden="true"
                       >
                         <path [attr.d]="social.iconPath" />
                       </svg>
@@ -315,6 +319,20 @@ export class FooterComponent implements OnInit, OnDestroy {
           }
         });
     }
+  }
+
+  public getSocialHoverClass(platform: string): string {
+    const p = (platform || '').toLowerCase();
+    if (p.includes('git')) {
+      return 'hover:bg-slate-900 dark:hover:bg-slate-700 hover:border-slate-900 dark:hover:border-slate-500 hover:shadow-md hover:shadow-slate-900/25';
+    }
+    if (p.includes('link')) {
+      return 'hover:bg-[#0077b5] hover:border-[#0077b5] hover:shadow-md hover:shadow-[#0077b5]/35';
+    }
+    if (p.includes('tele')) {
+      return 'hover:bg-[#229ed9] hover:border-[#229ed9] hover:shadow-md hover:shadow-[#229ed9]/35';
+    }
+    return 'hover:bg-indigo-600 hover:border-indigo-600 hover:shadow-md hover:shadow-indigo-500/35';
   }
 
   private getIconPath(platform: string): string {
