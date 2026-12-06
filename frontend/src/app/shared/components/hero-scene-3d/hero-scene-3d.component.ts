@@ -133,23 +133,20 @@ export class HeroScene3dComponent implements AfterViewInit, OnDestroy {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Skip heavy Three.js WebGL initialization on small mobile viewports or reduced-motion
-    // to protect mobile TBT/LCP while keeping the CSS ambient hero glow intact.
-    if (
-      this.prefersReducedMotion ||
-      (typeof window !== 'undefined' && window.innerWidth < 768)
-    ) {
+    if (this.prefersReducedMotion) {
       return;
     }
 
-    // Defer WebGL initialization slightly past initial paint so main thread stays responsive
+    const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+
+    // Defer WebGL initialization slightly past initial paint so main thread stays responsive on all devices
     this.ngZone.runOutsideAngular(() => {
       this.initTimerId = setTimeout(() => {
         this.initTimerId = null;
         if (!this.isDestroyed) {
           void this.initializeWebGL();
         }
-      }, 300);
+      }, isCompactViewport ? 600 : 300);
     });
   }
 
@@ -226,7 +223,8 @@ export class HeroScene3dComponent implements AfterViewInit, OnDestroy {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const maxDpr = width < 768 ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x000000, 0);
     this.renderer = renderer;
@@ -473,8 +471,8 @@ export class HeroScene3dComponent implements AfterViewInit, OnDestroy {
       group.position.set(1.2, -0.4, -1.2);
       group.scale.setScalar(0.85);
     } else {
-      group.position.set(0, -1.1, -1.8);
-      group.scale.setScalar(0.72);
+      group.position.set(0, 0.1, -1.5);
+      group.scale.setScalar(0.78);
     }
   }
 
