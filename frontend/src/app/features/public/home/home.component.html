@@ -50,13 +50,13 @@
           </div>
         </div>
 
-        <!-- Short Introduction -->
-        <p class="hero-anim-3 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal" [class.font-khmer]="isKhmer()">
+        <!-- Short Introduction (min-height reserves space to prevent CLS when CMS profile arrives) -->
+        <p class="hero-anim-3 min-h-[5.25rem] sm:min-h-[4.25rem] text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal" [class.font-khmer]="isKhmer()">
           {{ (profile()?.introduction | localize) || 'Passionate developer who enjoys building modern web applications, solving real-world problems, and turning creative ideas into practical digital solutions.' }}
         </p>
 
-        <!-- Call to Action Buttons with High-Contrast Hover Styling -->
-        <div class="hero-anim-4 flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+        <!-- Call to Action Buttons with High-Contrast Hover Styling (reserves mobile 2-row height for CV button) -->
+        <div class="hero-anim-4 min-h-[7rem] sm:min-h-[3.5rem] flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
           <a
             routerLink="/projects"
             id="hero-view-projects-btn"
@@ -89,9 +89,9 @@
           </a>
         </div>
 
-        <!-- Connect Links: Synchronized directly from Admin CMS -->
-        @if (filteredSocialLinks().length > 0) {
-          <div class="hero-anim-5 flex items-center justify-center lg:justify-start gap-3 pt-3">
+        <!-- Connect Links: Synchronized directly from Admin CMS (fixed min-height prevents CLS) -->
+        <div class="hero-anim-5 min-h-[3.5rem] flex items-center justify-center lg:justify-start gap-3 pt-3">
+          @if (filteredSocialLinks().length > 0) {
             <span class="text-xs uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500 mr-1">
               {{ isKhmer() ? 'បណ្តាញសង្គម:' : 'Connect:' }}
             </span>
@@ -150,8 +150,8 @@
                 }
               </a>
             }
-          </div>
-        }
+          }
+        </div>
       </div>
 
       <!-- Right Column: Interactive Profile Visual Card (3D Depth Circular Redesign) -->

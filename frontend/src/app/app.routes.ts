@@ -1,21 +1,17 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/guards';
+import { PublicLayoutComponent } from './features/public/public-layout/public-layout.component';
+import { HomeComponent } from './features/public/home/home.component';
 
 export const routes: Routes = [
-  // Public layout wrapping public portfolio routes
+  // Public layout wrapping public portfolio routes (eagerly loaded for zero-waterfall initial LCP)
   {
     path: '',
-    loadComponent: () =>
-      import('./features/public/public-layout/public-layout.component').then(
-        (m) => m.PublicLayoutComponent,
-      ),
+    component: PublicLayoutComponent,
     children: [
       {
         path: '',
-        loadComponent: () =>
-          import('./features/public/home/home.component').then(
-            (m) => m.HomeComponent,
-          ),
+        component: HomeComponent,
         title: 'Home | Dim Sareach',
         data: {
           description:
