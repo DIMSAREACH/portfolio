@@ -119,23 +119,28 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.resetTypewriter(words);
     });
 
-    // Ensure PrimeNG 22 carousel indicator buttons have accessible names for screen readers
+    // Re-label PrimeNG 22 carousel indicator buttons whenever loading/data/viewport changes
     effect(() => {
+      const loading = this.isLoading();
       const count = this.featuredProjects().length;
       const slides = this.carouselSlidesPerPage();
-      if (count > 0 && slides > 0 && typeof window !== 'undefined') {
+      if (!loading && count > 0 && slides > 0 && typeof window !== 'undefined') {
         setTimeout(() => this.labelCarouselIndicators(), 0);
+        setTimeout(() => this.labelCarouselIndicators(), 250);
       }
     });
   }
+
+  private indicatorObserver: MutationObserver | null = null;
 
   private labelCarouselIndicators(): void {
     const host = this.elementRef?.nativeElement as HTMLElement | undefined;
     if (!host) return;
     const buttons = host.querySelectorAll<HTMLButtonElement>('button[data-part="indicator"]');
     buttons.forEach((btn, idx) => {
-      if (!btn.getAttribute('aria-label')) {
-        btn.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+      const expected = `Go to project slide ${idx + 1}`;
+      if (btn.getAttribute('aria-label') !== expected) {
+        btn.setAttribute('aria-label', expected);
       }
     });
   }
@@ -199,6 +204,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (this.typewriterTimeout) {
       clearTimeout(this.typewriterTimeout);
       this.typewriterTimeout = null;
+    }
+    if (this.indicatorObserver) {
+      this.indicatorObserver.disconnect();
+      this.indicatorObserver = null;
     }
     if (this.resizeListener && typeof window !== 'undefined') {
       window.removeEventListener('resize', this.resizeListener);
@@ -314,6 +323,14 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (typeof window !== 'undefined') {
       this.resizeListener = () => this.updateSlidesPerPage();
       window.addEventListener('resize', this.resizeListener);
+
+      const host = this.elementRef?.nativeElement as HTMLElement | undefined;
+      if (host && typeof MutationObserver !== 'undefined') {
+        this.indicatorObserver = new MutationObserver(() => {
+          this.labelCarouselIndicators();
+        });
+        this.indicatorObserver.observe(host, { childList: true, subtree: true });
+      }
     }
     this.loadHomeData();
 
