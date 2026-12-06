@@ -1,4 +1,4 @@
-<div class="relative -mt-16 overflow-hidden">
+<div class="relative -mt-16 overflow-x-clip">
   <!-- HERO SECTION WITH FULL HD / 4K ANGKOR WAT BACKGROUND (flows seamlessly behind glass header) -->
   <section
     class="relative min-h-screen flex flex-col justify-between pt-24 pb-8 md:pt-28 md:pb-10 overflow-hidden"
@@ -284,8 +284,25 @@
     </div>
   </section>
 
-  <!-- FEATURED PROJECTS SHOWCASE -->
-  <section class="relative py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto" aria-labelledby="featured-projects-title">
+  <!-- UNIFIED 3D WEBGL BACKDROP FOR PROJECTS, SKILLS & PROFESSIONAL JOURNEY -->
+  <div class="relative">
+    <div
+      class="pointer-events-none absolute inset-0 z-0 overflow-x-clip"
+      aria-hidden="true"
+    >
+      <div class="sticky top-0 h-screen w-full overflow-hidden sections-3d-mask">
+        @defer (on viewport) {
+          <app-hero-scene-3d mode="hero" [intensity]="0.85"></app-hero-scene-3d>
+        } @placeholder {
+          <div class="w-full h-full"></div>
+        }
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-500/15 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 -right-24 w-96 h-96 bg-purple-500/10 dark:bg-purple-500/15 rounded-full blur-3xl"></div>
+      </div>
+    </div>
+
+    <!-- FEATURED PROJECTS SHOWCASE -->
+    <section class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto" aria-labelledby="featured-projects-title">
     <div
       pAnimateOnScroll
       enterClass="animate-enter fade-in-10 slide-in-from-b-16 animate-duration-1000"
@@ -387,8 +404,8 @@
     }
   </section>
 
-  <!-- SKILLS & SUPERPOWERS BENTO GRID -->
-  <section class="relative py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto" aria-labelledby="skills-section-title">
+    <!-- SKILLS & SUPERPOWERS BENTO GRID -->
+    <section class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto" aria-labelledby="skills-section-title">
     <div
       pAnimateOnScroll
       enterClass="animate-enter fade-in-10 slide-in-from-b-16 animate-duration-1000"
@@ -467,9 +484,9 @@
     </div>
   </section>
 
-  <!-- CAREER JOURNEY TIMELINE SECTION (PrimeNG Timeline) -->
-  @if (experiences().length > 0) {
-    <section class="relative py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto" aria-labelledby="experience-timeline-title">
+    <!-- CAREER JOURNEY TIMELINE SECTION (PrimeNG Timeline) -->
+    @if (experiences().length > 0) {
+      <section class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto" aria-labelledby="experience-timeline-title">
       <div
         pAnimateOnScroll
         enterClass="animate-enter fade-in-10 slide-in-from-b-16 animate-duration-1000"
@@ -568,6 +585,7 @@
       </div>
     </section>
   }
+  </div>
 
   <!-- INTERACTIVE CALL TO ACTION (CTA) -->
   <section class="relative py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto" aria-label="Call to Action">

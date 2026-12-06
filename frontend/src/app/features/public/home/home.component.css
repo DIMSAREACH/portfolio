@@ -53,6 +53,12 @@
   filter: drop-shadow(0 2px 14px rgba(11, 16, 36, 0.65));
 }
 
+/* Soft vertical mask so the sticky 3D WebGL backdrop fades smoothly into and out of content sections */
+.sections-3d-mask {
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 10%, #000000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 10%, #000000 90%, transparent 100%);
+}
+
 /* Ambient Glows & Background Elements */
 .hero-glow {
   background: radial-gradient(
