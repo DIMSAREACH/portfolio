@@ -320,6 +320,7 @@ export class AdminHeaderComponent implements OnInit, OnDestroy {
   public readonly profileAvatarFallback = signal<string | null>(null);
   public accountMenuItems: MenuItem[] = [];
   private syncSub?: Subscription;
+  private lastFocusRefreshAt = 0;
 
   constructor() {
     effect(() => {
@@ -416,6 +417,11 @@ export class AdminHeaderComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
+    const now = Date.now();
+    if (now - this.lastFocusRefreshAt < 60_000) {
+      return;
+    }
+    this.lastFocusRefreshAt = now;
     this.loadNotifications();
   }
 

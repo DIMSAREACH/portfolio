@@ -223,6 +223,7 @@ export class AdminSidebarComponent implements OnInit, OnDestroy {
   public readonly languageService = inject(LanguageService);
   public readonly isKhmer = this.languageService.isKhmer;
   private syncSub?: Subscription;
+  private lastFocusRefreshAt = 0;
 
   @Input() public isOpen = false;
   @Input() public isCollapsed = false;
@@ -278,6 +279,11 @@ export class AdminSidebarComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
+    const now = Date.now();
+    if (now - this.lastFocusRefreshAt < 60_000) {
+      return;
+    }
+    this.lastFocusRefreshAt = now;
     this.loadStats();
     this.loadProfileInfo();
   }

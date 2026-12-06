@@ -31,8 +31,13 @@ export class PortfolioService {
   private readonly cache = new Map<string, { data: unknown; expiry: number }>();
   private readonly inFlight = new Map<string, Observable<unknown>>();
   private readonly CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
+  private readonly ADMIN_CACHE_TTL_MS = 45 * 1000; // 45 seconds (auto-cleared on any mutation)
 
-  private getCachedOrFetch<T>(key: string, fetchFn: () => Observable<T>): Observable<T> {
+  private getCachedOrFetch<T>(
+    key: string,
+    fetchFn: () => Observable<T>,
+    ttlMs: number = this.CACHE_TTL_MS,
+  ): Observable<T> {
     const cached = this.cache.get(key);
     const now = Date.now();
     if (cached && cached.expiry > now) {
@@ -46,7 +51,7 @@ export class PortfolioService {
 
     const request$ = fetchFn().pipe(
       tap((data) => {
-        this.cache.set(key, { data, expiry: Date.now() + this.CACHE_TTL_MS });
+        this.cache.set(key, { data, expiry: Date.now() + ttlMs });
       }),
       finalize(() => {
         this.inFlight.delete(key);
@@ -56,6 +61,20 @@ export class PortfolioService {
 
     this.inFlight.set(key, request$);
     return request$;
+  }
+
+  private getAdminCachedOrFetch<T>(key: string, fetchFn: () => Observable<T>): Observable<T> {
+    return this.getCachedOrFetch(key, fetchFn, this.ADMIN_CACHE_TTL_MS);
+  }
+
+  private buildAdminCacheKey(prefix: string, params?: Record<string, unknown>): string {
+    if (!params) {
+      return prefix;
+    }
+    const entries = Object.entries(params)
+      .filter(([, value]) => value !== undefined && value !== null && value !== '')
+      .sort(([a], [b]) => a.localeCompare(b));
+    return entries.length > 0 ? `${prefix}:${JSON.stringify(entries)}` : prefix;
   }
 
   public clearCache(): void {
@@ -246,20 +265,9 @@ export class PortfolioService {
    * Fetch admin dashboard statistics (PRD Section 9.2, API-015)
    */
   public getDashboardStats(): Observable<ApiResponse<DashboardStats>> {
-    // Deduplicate concurrent requests (dashboard, header, and sidebar all request stats on load)
-    const key = 'admin_dashboard_stats';
-    const pending = this.inFlight.get(key);
-    if (pending) {
-      return pending as Observable<ApiResponse<DashboardStats>>;
-    }
-    const request$ = this.apiService
-      .get<ApiResponse<DashboardStats>>('/admin/dashboard/stats')
-      .pipe(
-        finalize(() => this.inFlight.delete(key)),
-        shareReplay(1),
-      );
-    this.inFlight.set(key, request$);
-    return request$;
+    return this.getAdminCachedOrFetch('admin_dashboard_stats', () =>
+      this.apiService.get<ApiResponse<DashboardStats>>('/admin/dashboard/stats'),
+    );
   }
 
   /**
@@ -273,7 +281,10 @@ export class PortfolioService {
     category?: string;
     sort?: string;
   }): Observable<PaginatedResponse<Project>> {
-    return this.apiService.get<PaginatedResponse<Project>>('/admin/projects', params);
+    const key = this.buildAdminCacheKey('admin_projects', params);
+    return this.getAdminCachedOrFetch(key, () =>
+      this.apiService.get<PaginatedResponse<Project>>('/admin/projects', params),
+    );
   }
 
   /**
@@ -320,7 +331,10 @@ export class PortfolioService {
     category?: string;
     isVisible?: boolean | string;
   }): Observable<PaginatedResponse<Skill>> {
-    return this.apiService.get<PaginatedResponse<Skill>>('/admin/skills', params);
+    const key = this.buildAdminCacheKey('admin_skills', params);
+    return this.getAdminCachedOrFetch(key, () =>
+      this.apiService.get<PaginatedResponse<Skill>>('/admin/skills', params),
+    );
   }
 
   /**
@@ -367,7 +381,10 @@ export class PortfolioService {
     type?: string;
     isCurrent?: boolean | string;
   }): Observable<PaginatedResponse<Experience>> {
-    return this.apiService.get<PaginatedResponse<Experience>>('/admin/experiences', params);
+    const key = this.buildAdminCacheKey('admin_experiences', params);
+    return this.getAdminCachedOrFetch(key, () =>
+      this.apiService.get<PaginatedResponse<Experience>>('/admin/experiences', params),
+    );
   }
 
   /**
@@ -412,7 +429,10 @@ export class PortfolioService {
     limit?: number;
     search?: string;
   }): Observable<PaginatedResponse<Education>> {
-    return this.apiService.get<PaginatedResponse<Education>>('/admin/education', params);
+    const key = this.buildAdminCacheKey('admin_education', params);
+    return this.getAdminCachedOrFetch(key, () =>
+      this.apiService.get<PaginatedResponse<Education>>('/admin/education', params),
+    );
   }
 
   /**
@@ -459,7 +479,10 @@ export class PortfolioService {
     type?: string;
     isVisible?: boolean | string;
   }): Observable<PaginatedResponse<Certification>> {
-    return this.apiService.get<PaginatedResponse<Certification>>('/admin/certifications', params);
+    const key = this.buildAdminCacheKey('admin_certifications', params);
+    return this.getAdminCachedOrFetch(key, () =>
+      this.apiService.get<PaginatedResponse<Certification>>('/admin/certifications', params),
+    );
   }
 
   /**
@@ -501,7 +524,9 @@ export class PortfolioService {
   // ==========================================
 
   public getAdminCategories(): Observable<ApiResponse<Category[]>> {
-    return this.apiService.get<ApiResponse<Category[]>>('/admin/categories');
+    return this.getAdminCachedOrFetch('admin_categories', () =>
+      this.apiService.get<ApiResponse<Category[]>>('/admin/categories'),
+    );
   }
 
   public createAdminCategory(data: Partial<Category>): Observable<ApiResponse<Category>> {
@@ -533,7 +558,10 @@ export class PortfolioService {
     isRead?: boolean | string;
     isArchived?: boolean | string;
   }): Observable<PaginatedResponse<Message>> {
-    return this.apiService.get<PaginatedResponse<Message>>('/admin/messages', params);
+    const key = this.buildAdminCacheKey('admin_messages', params);
+    return this.getAdminCachedOrFetch(key, () =>
+      this.apiService.get<PaginatedResponse<Message>>('/admin/messages', params),
+    );
   }
 
   public getAdminMessageById(id: string): Observable<ApiResponse<Message>> {
@@ -569,7 +597,9 @@ export class PortfolioService {
   // ==========================================
 
   public getAdminProfile(): Observable<ApiResponse<Profile>> {
-    return this.apiService.get<ApiResponse<Profile>>('/admin/profile');
+    return this.getAdminCachedOrFetch('admin_profile', () =>
+      this.apiService.get<ApiResponse<Profile>>('/admin/profile'),
+    );
   }
 
   public upsertAdminProfile(data: Partial<Profile> | FormData): Observable<ApiResponse<Profile>> {
@@ -583,7 +613,9 @@ export class PortfolioService {
   // ==========================================
 
   public getAdminSocialLinks(): Observable<ApiResponse<SocialLink[]>> {
-    return this.apiService.get<ApiResponse<SocialLink[]>>('/admin/social-links');
+    return this.getAdminCachedOrFetch('admin_social_links', () =>
+      this.apiService.get<ApiResponse<SocialLink[]>>('/admin/social-links'),
+    );
   }
 
   public createAdminSocialLink(data: Partial<SocialLink>): Observable<ApiResponse<SocialLink>> {
@@ -645,7 +677,9 @@ export class PortfolioService {
   // ==========================================
 
   public getAdminCv(): Observable<ApiResponse<{ cvUrl?: string; cvPublicId?: string; updatedAt?: string }>> {
-    return this.apiService.get<ApiResponse<{ cvUrl?: string; cvPublicId?: string; updatedAt?: string }>>('/admin/cv');
+    return this.getAdminCachedOrFetch('admin_cv', () =>
+      this.apiService.get<ApiResponse<{ cvUrl?: string; cvPublicId?: string; updatedAt?: string }>>('/admin/cv'),
+    );
   }
 
   public uploadAdminCv(formData: FormData): Observable<ApiResponse<{ cvUrl: string }>> {
@@ -665,7 +699,9 @@ export class PortfolioService {
   // ==========================================
 
   public getAdminSettings(): Observable<ApiResponse<Settings>> {
-    return this.apiService.get<ApiResponse<Settings>>('/admin/settings');
+    return this.getAdminCachedOrFetch('admin_settings', () =>
+      this.apiService.get<ApiResponse<Settings>>('/admin/settings'),
+    );
   }
 
   public updateAdminSettings(settings: Partial<Settings>): Observable<ApiResponse<Settings>> {

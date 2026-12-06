@@ -36,7 +36,7 @@ import { DashboardStats } from '../../../core/models';
         <div class="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            (click)="loadStats()"
+            (click)="loadStats(true)"
             [disabled]="isLoading()"
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-50 cursor-pointer"
             [class.font-khmer]="isKhmer()"
@@ -532,6 +532,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   public readonly isLoading = signal<boolean>(true);
   public readonly errorMessage = signal<string | null>(null);
   private syncSub?: Subscription;
+  private lastFocusRefreshAt = 0;
 
   public get adminName(): string {
     const user = this.authService.currentUser();
@@ -542,7 +543,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.loadStats();
     if (this.portfolioService?.dataMutated$) {
       this.syncSub = this.portfolioService.dataMutated$.subscribe(() => {
-        this.loadStats();
+        this.loadStats(false);
       });
     }
   }
@@ -553,16 +554,27 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
-    this.loadStats();
+    const now = Date.now();
+    if (now - this.lastFocusRefreshAt < 60_000) {
+      return;
+    }
+    this.lastFocusRefreshAt = now;
+    this.loadStats(false);
   }
 
-  public loadStats(): void {
-    this.isLoading.set(true);
+  public loadStats(forceRefresh = false): void {
+    if (forceRefresh) {
+      this.portfolioService.clearCache?.();
+    }
+    if (forceRefresh || !this.stats()) {
+      this.isLoading.set(true);
+    }
     this.errorMessage.set(null);
 
     this.portfolioService.getDashboardStats().subscribe({
       next: (res) => {
         this.stats.set(res.data);
+        this.lastFocusRefreshAt = Date.now();
         this.isLoading.set(false);
       },
       error: (err) => {
