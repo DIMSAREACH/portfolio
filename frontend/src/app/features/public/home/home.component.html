@@ -1,7 +1,7 @@
 <div class="relative overflow-hidden">
   <!-- AMBIENT TOP LIGHTING GLOWS + INTERACTIVE 3D WEBGL HERO SCENE -->
   <div class="absolute top-0 inset-x-0 h-[100vh] min-h-[680px] max-h-[1040px] pointer-events-none z-0 overflow-hidden hero-3d-mask">
-    @defer (on idle) {
+    @defer (on timer(1200ms)) {
       <app-hero-scene-3d mode="hero" [intensity]="1"></app-hero-scene-3d>
     }
   </div>
@@ -180,6 +180,8 @@
                 <img
                   [src]="profile()?.profileImage"
                   [alt]="(profile()?.fullName | localize) || 'Profile'"
+                  width="420"
+                  height="420"
                   class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="eager"
                   fetchpriority="high"

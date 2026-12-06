@@ -428,26 +428,22 @@
 }
 
 /* ==========================================================================
-   Hero Page-Load Entrance Animations (Staggered & Smooth)
+   Hero Page-Load Entrance Animations (Paint-immediate for optimal LCP)
    ========================================================================== */
-@keyframes heroFadeUp {
+@keyframes heroSlideUp {
   0% {
-    opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(12px);
   }
   100% {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
 @keyframes heroScaleIn {
   0% {
-    opacity: 0;
-    transform: scale(0.93) translateY(20px);
+    transform: scale(0.97) translateY(10px);
   }
   100% {
-    opacity: 1;
     transform: scale(1) translateY(0);
   }
 }
@@ -462,31 +458,31 @@
 }
 
 .hero-anim-1 {
-  animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+  animation: heroSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-anim-2 {
-  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  animation: heroSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-anim-3 {
-  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  animation: heroSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-anim-4 {
-  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+  animation: heroSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
 }
 
 .hero-anim-5 {
-  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+  animation: heroSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
 
 .hero-anim-visual {
-  animation: heroScaleIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  animation: heroScaleIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-anim-scroll {
-  animation: heroFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+  animation: heroFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
 }
 
 /* AnimateOnScroll Component Scope Rules */

@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { forkJoin, catchError, of, Subscription } from 'rxjs';
+import { forkJoin, catchError, of, Subscription, tap } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
@@ -331,14 +331,35 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
 
     forkJoin({
-      profile: this.portfolioService.getProfile().pipe(catchError(() => of(null))),
+      profile: this.portfolioService.getProfile().pipe(
+        tap((res) => {
+          if (res?.data) {
+            this.profile.set(res.data);
+          }
+        }),
+        catchError(() => of(null)),
+      ),
       projects: this.portfolioService.getFeaturedProjects(6).pipe(catchError(() => of(null))),
       allProjects: this.portfolioService.getProjects({ limit: 1 }).pipe(catchError(() => of(null))),
       skills: this.portfolioService.getSkills().pipe(catchError(() => of(null))),
       experiences: this.portfolioService.getExperiences().pipe(catchError(() => of(null))),
       education: this.portfolioService.getEducation().pipe(catchError(() => of(null))),
-      socialLinks: this.portfolioService.getSocialLinks().pipe(catchError(() => of(null))),
-      settings: this.portfolioService.getSettings().pipe(catchError(() => of(null))),
+      socialLinks: this.portfolioService.getSocialLinks().pipe(
+        tap((res) => {
+          if (res?.data) {
+            this.socialLinks.set(res.data);
+          }
+        }),
+        catchError(() => of(null)),
+      ),
+      settings: this.portfolioService.getSettings().pipe(
+        tap((res) => {
+          if (res?.data) {
+            this.settings.set(res.data);
+          }
+        }),
+        catchError(() => of(null)),
+      ),
     }).subscribe({
       next: (results) => {
         if (results.profile?.data) {

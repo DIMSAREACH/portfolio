@@ -72,6 +72,7 @@ export class HeroScene3dComponent implements AfterViewInit, OnDestroy {
   private isTabVisible = true;
   private prefersReducedMotion = false;
   private rafId: number | null = null;
+  private initTimerId: ReturnType<typeof setTimeout> | null = null;
 
   // Three.js objects
   private threeModule: typeof THREE | null = null;
@@ -132,11 +133,32 @@ export class HeroScene3dComponent implements AfterViewInit, OnDestroy {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    void this.initializeWebGL();
+    // Skip heavy Three.js WebGL initialization on small mobile viewports or reduced-motion
+    // to protect mobile TBT/LCP while keeping the CSS ambient hero glow intact.
+    if (
+      this.prefersReducedMotion ||
+      (typeof window !== 'undefined' && window.innerWidth < 768)
+    ) {
+      return;
+    }
+
+    // Defer WebGL initialization slightly past initial paint so main thread stays responsive
+    this.ngZone.runOutsideAngular(() => {
+      this.initTimerId = setTimeout(() => {
+        this.initTimerId = null;
+        if (!this.isDestroyed) {
+          void this.initializeWebGL();
+        }
+      }, 300);
+    });
   }
 
   public ngOnDestroy(): void {
     this.isDestroyed = true;
+    if (this.initTimerId !== null) {
+      clearTimeout(this.initTimerId);
+      this.initTimerId = null;
+    }
     this.stopRenderLoop();
     this.detachListeners();
     this.disposeThreeResources();
