@@ -86,22 +86,17 @@ if (config.NODE_ENV !== 'production') {
   );
 }
 
-// 6. Intelligent Caching Headers (fast edge & CDN delivery for public data, zero cache for admin/auth)
+// 6. Cache-Control Headers: never cache live API JSON at browser or CDN so Admin Portal updates appear immediately
+// Static uploaded assets under /api/v1/uploads set their own 1-year immutable cache header below.
 app.use('/api', (req: Request, res: Response, next: NextFunction) => {
-  if (
-    req.method !== 'GET' ||
-    req.originalUrl.includes('/admin') ||
-    req.originalUrl.includes('/auth')
-  ) {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-  } else {
-    res.setHeader(
-      'Cache-Control',
-      'public, max-age=60, s-maxage=120, stale-while-revalidate=300',
-    );
+  if (req.method === 'GET' && req.originalUrl.startsWith('/api/v1/uploads')) {
+    return next();
   }
+
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('CDN-Cache-Control', 'no-store');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   next();
 });
 
