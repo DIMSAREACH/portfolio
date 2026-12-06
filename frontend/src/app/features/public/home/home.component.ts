@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ElementRef, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { forkJoin, catchError, of, Subscription, tap } from 'rxjs';
@@ -94,6 +94,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private readonly portfolioService = inject(PortfolioService);
   private readonly languageService = inject(LanguageService);
   private readonly seoService = inject(SeoService);
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   public readonly isKhmer = this.languageService.isKhmer;
   public readonly isLoading = signal<boolean>(true);
@@ -116,6 +117,26 @@ export class HomeComponent implements OnInit, OnDestroy {
     effect(() => {
       const words = this.typewriterWords();
       this.resetTypewriter(words);
+    });
+
+    // Ensure PrimeNG 22 carousel indicator buttons have accessible names for screen readers
+    effect(() => {
+      const count = this.featuredProjects().length;
+      const slides = this.carouselSlidesPerPage();
+      if (count > 0 && slides > 0 && typeof window !== 'undefined') {
+        setTimeout(() => this.labelCarouselIndicators(), 0);
+      }
+    });
+  }
+
+  private labelCarouselIndicators(): void {
+    const host = this.elementRef?.nativeElement as HTMLElement | undefined;
+    if (!host) return;
+    const buttons = host.querySelectorAll<HTMLButtonElement>('button[data-part="indicator"]');
+    buttons.forEach((btn, idx) => {
+      if (!btn.getAttribute('aria-label')) {
+        btn.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+      }
     });
   }
 

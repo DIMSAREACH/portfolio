@@ -112,12 +112,12 @@ interface SocialLink {
 
             <!-- Col 2: Navigation Links -->
             <div class="space-y-3">
-              <h4
+              <h2
                 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
                 [class.font-khmer]="isKhmer()"
               >
                 {{ isKhmer() ? 'តំណភ្ជាប់រហ័ស' : 'Quick Links' }}
-              </h4>
+              </h2>
               <ul class="space-y-2 text-sm">
                 <li>
                   <a
@@ -157,12 +157,12 @@ interface SocialLink {
             <!-- Col 3: Social & Connect -->
             @if (socialLinks.length > 0) {
               <div class="space-y-3">
-                <h4
+                <h2
                   class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
                   [class.font-khmer]="isKhmer()"
                 >
                   {{ isKhmer() ? 'បណ្ដាញសង្គម' : 'Connect' }}
-                </h4>
+                </h2>
                 <div class="flex items-center gap-3">
                   @for (social of socialLinks; track social.platform) {
                     <a
@@ -187,7 +187,7 @@ interface SocialLink {
 
           <!-- Bottom Bar -->
           <div
-            class="pt-8 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center text-center text-xs text-slate-500 dark:text-slate-400"
+            class="pt-8 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center text-center text-xs text-slate-600 dark:text-slate-300"
           >
             <p>
               &copy; {{ currentYear }} {{ (isKhmer() ? profile()?.fullName?.kh : profile()?.fullName?.en) || 'Dim Sareach' }}. All rights reserved.

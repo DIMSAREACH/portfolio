@@ -3,6 +3,15 @@
 @import './styles/_reset.css';
 @import './styles/_typography.css';
 
+/* Override primeicons font-display: block to swap for faster text/icon paint */
+@font-face {
+  font-family: 'primeicons';
+  font-display: swap;
+  src: url('primeicons/fonts/primeicons.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

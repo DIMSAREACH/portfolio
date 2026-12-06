@@ -572,7 +572,7 @@ export const getProjectsSeed = (categoryMap: Map<string, Types.ObjectId>) => [
     technologies: ['React', 'Django', 'Django REST Framework', 'PostgreSQL', 'YOLO', 'OpenCV', 'OCR'],
     category: categoryMap.get('ai-ml') || new Types.ObjectId(),
     mainImage:
-      'https://images.unsplash.com/photo-1508873696983-2df570464756?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop',
     screenshots: [
       'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop',
     ],
@@ -872,7 +872,7 @@ export const MEDIA_SEED = [
   },
   {
     fileName: 'camtraffic_hero.jpg',
-    url: 'https://images.unsplash.com/photo-1508873696983-2df570464756?w=800&auto=format&fit=crop',
+    url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop',
     publicId: 'portfolio/media/camtraffic_hero',
     mimeType: 'image/jpeg',
     size: 480000,

@@ -1,0 +1,30 @@
+# Dim Sareach — Software Developer Portfolio
+
+> Personal portfolio and content management platform of Dim Sareach, a Computer Science student and Full-Stack Software Developer specializing in Angular, Node.js/Express, TypeScript, MongoDB, Python, and AI computer vision.
+
+## Key Pages
+
+- [Home](https://www.dimsareach.site/): Overview, core metrics, featured projects, skills, and career timeline.
+- [About](https://www.dimsareach.site/about): Background, engineering philosophy, and biography.
+- [Projects](https://www.dimsareach.site/projects): Full-stack web applications, AI systems, and architectural case studies.
+- [Skills](https://www.dimsareach.site/skills): Verified technical stack across frontend, backend, databases, AI, and DevOps.
+- [Experience](https://www.dimsareach.site/experience): Software engineering work history and technical leadership.
+- [Education](https://www.dimsareach.site/education): Academic background at Norton University.
+- [Achievements](https://www.dimsareach.site/achievements): Certifications, honors, and milestones.
+- [Contact](https://www.dimsareach.site/contact): Inquiry form and direct contact links.
+
+## Featured Projects
+
+- [CamTraffic AI](https://www.dimsareach.site/projects/camtraffic-ai): Real-time AI traffic sign detection and monitoring platform.
+- [Portfolio CMS Platform](https://www.dimsareach.site/projects/portfolio-cms-platform): Full-stack Angular 22 + Express + MongoDB portfolio and admin CMS.
+- [Pharmacy POS & Inventory](https://www.dimsareach.site/projects/pharmacy-pos-inventory): Point-of-sale and inventory management system.
+- [Smart Campus Mobile Portal](https://www.dimsareach.site/projects/smart-campus-mobile-portal): University student portal and academic services platform.
+- [Angkor Mart E-Commerce](https://www.dimsareach.site/projects/angkor-mart-ecommerce-platform): Full-stack e-commerce storefront and order management platform.
+- [Distributed Event Streaming Engine](https://www.dimsareach.site/projects/distributed-event-streaming-engine): High-throughput distributed event pipeline.
+
+## Sitemap & Machine-Readable Endpoints
+
+- [Sitemap](https://www.dimsareach.site/sitemap.xml)
+- [Robots](https://www.dimsareach.site/robots.txt)
+- [Public Profile API](https://www.dimsareach.site/api/v1/profile)
+- [Public Projects API](https://www.dimsareach.site/api/v1/projects)
