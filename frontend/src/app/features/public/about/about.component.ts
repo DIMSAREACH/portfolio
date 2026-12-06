@@ -427,22 +427,24 @@ export class AboutComponent implements OnInit, OnDestroy {
         mutation.type === 'settings' ||
         mutation.type === 'cv'
       ) {
-        this.loadData();
+        this.loadData(true);
       }
     });
   }
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
-    this.loadData();
+    this.loadData(true);
   }
 
   public ngOnDestroy(): void {
     this.syncSub?.unsubscribe();
   }
 
-  public loadData(): void {
-    this.isLoading.set(true);
+  public loadData(silent = false): void {
+    if (!silent || !this.profile()) {
+      this.isLoading.set(true);
+    }
 
     forkJoin({
       profile: this.portfolioService.getProfile().pipe(catchError(() => of(null))),

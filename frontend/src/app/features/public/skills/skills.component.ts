@@ -769,7 +769,7 @@ export class SkillsComponent implements OnInit, OnDestroy {
     if (this.portfolioService?.dataMutated$) {
       this.syncSub = this.portfolioService.dataMutated$.subscribe((mutation) => {
         if (!mutation.type || mutation.type === 'skill' || mutation.type === 'category') {
-          this.loadSkills();
+          this.loadSkills(true);
         }
       });
     }
@@ -777,15 +777,17 @@ export class SkillsComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
-    this.loadSkills();
+    this.loadSkills(true);
   }
 
   public ngOnDestroy(): void {
     this.syncSub?.unsubscribe();
   }
 
-  public loadSkills(): void {
-    this.isLoading.set(true);
+  public loadSkills(silent = false): void {
+    if (!silent || this.skills().length === 0) {
+      this.isLoading.set(true);
+    }
     this.error.set(null);
 
     this.portfolioService.getSkills().subscribe({

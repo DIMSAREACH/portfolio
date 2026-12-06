@@ -549,7 +549,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
     this.syncSub = this.portfolioService?.dataMutated$?.subscribe((mutation) => {
       if (!mutation.type || mutation.type === 'project' || mutation.type === 'category') {
-        this.loadProjects();
+        this.loadProjects(true);
         this.loadCategories();
       }
     });
@@ -557,7 +557,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
-    this.loadProjects();
+    this.loadProjects(true);
     this.loadCategories();
   }
 
@@ -590,8 +590,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     });
   }
 
-  public loadProjects(): void {
-    this.isLoading.set(true);
+  public loadProjects(silent = false): void {
+    if (!silent || this.projects().length === 0) {
+      this.isLoading.set(true);
+    }
     this.error.set(null);
 
     const params: {

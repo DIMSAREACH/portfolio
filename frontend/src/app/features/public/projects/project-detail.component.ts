@@ -814,7 +814,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         if (!mutation.type || mutation.type === 'project' || mutation.type === 'category') {
           const s = this.currentSlug();
           if (s) {
-            this.loadProjectDetails(s);
+            this.loadProjectDetails(s, true);
           }
         }
       });
@@ -825,7 +825,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   public onWindowFocus(): void {
     const s = this.currentSlug();
     if (s) {
-      this.loadProjectDetails(s);
+      this.loadProjectDetails(s, true);
     }
   }
 
@@ -834,10 +834,13 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     this.seoService.removeStructuredData('seo-project-schema');
   }
 
-  public loadProjectDetails(slug: string): void {
-    this.isLoading.set(true);
+  public loadProjectDetails(slug: string, silent = false): void {
+    const isSameProject = this.project()?.slug === slug;
+    if (!silent || !isSameProject) {
+      this.isLoading.set(true);
+      this.imageError.set(false);
+    }
     this.error.set(null);
-    this.imageError.set(false);
 
     this.portfolioService.getProjectBySlug(slug).subscribe({
       next: (res) => {

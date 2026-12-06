@@ -563,7 +563,7 @@ export class EducationComponent implements OnInit, OnDestroy {
     if (this.portfolioService?.dataMutated$) {
       this.syncSub = this.portfolioService.dataMutated$.subscribe((mutation) => {
         if (!mutation.type || mutation.type === 'education') {
-          this.loadEducationData();
+          this.loadEducationData(true);
         }
       });
     }
@@ -571,15 +571,17 @@ export class EducationComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
-    this.loadEducationData();
+    this.loadEducationData(true);
   }
 
   public ngOnDestroy(): void {
     this.syncSub?.unsubscribe();
   }
 
-  public loadEducationData(): void {
-    this.isLoading.set(true);
+  public loadEducationData(silent = false): void {
+    if (!silent || this.education().length === 0) {
+      this.isLoading.set(true);
+    }
     this.error.set(null);
 
     this.portfolioService

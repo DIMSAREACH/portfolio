@@ -30,7 +30,7 @@ export class PortfolioService {
    */
   private readonly cache = new Map<string, { data: unknown; expiry: number }>();
   private readonly inFlight = new Map<string, Observable<unknown>>();
-  private readonly CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
+  private readonly CACHE_TTL_MS = 20 * 1000; // 20 seconds (dedupes navigation without hiding Admin edits)
   private readonly ADMIN_CACHE_TTL_MS = 45 * 1000; // 45 seconds (auto-cleared on any mutation)
 
   private getCachedOrFetch<T>(
@@ -89,10 +89,20 @@ export class PortfolioService {
   public readonly dataMutated$ = new Subject<{ type: string; id?: string }>();
   private syncChannel?: BroadcastChannel;
 
+  /**
+   * Live public refresh: when a visitor returns to the tab (or every 30s while it is visible),
+   * silently refetch public content so Admin Portal edits made on another device/browser appear.
+   */
+  private lastPublicRefreshAt = Date.now();
+  private readonly PUBLIC_REFRESH_MIN_GAP_MS = 10 * 1000;
+  private readonly PUBLIC_POLL_INTERVAL_MS = 30 * 1000;
+
   constructor() {
     this.dataMutated$.subscribe(() => {
       this.clearCache();
     });
+
+    this.setupLivePublicRefresh();
 
     if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
       try {
@@ -107,6 +117,44 @@ export class PortfolioService {
         // BroadcastChannel unavailable or unsupported in environment
       }
     }
+  }
+
+  private setupLivePublicRefresh(): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.refreshPublicContent();
+      }
+    });
+    window.addEventListener('focus', () => this.refreshPublicContent());
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        this.refreshPublicContent();
+      }
+    }, this.PUBLIC_POLL_INTERVAL_MS);
+  }
+
+  /**
+   * Clear cached public data and ask mounted public components to reload silently.
+   * Skipped inside the Admin Portal, which has its own mutation-aware cache.
+   */
+  public refreshPublicContent(): void {
+    const path = typeof window !== 'undefined' ? window.location?.pathname || '' : '';
+    if (path.startsWith('/admin')) {
+      return;
+    }
+
+    const now = Date.now();
+    if (now - this.lastPublicRefreshAt < this.PUBLIC_REFRESH_MIN_GAP_MS) {
+      return;
+    }
+    this.lastPublicRefreshAt = now;
+
+    this.clearCache();
+    this.dataMutated$.next({ type: '' });
   }
 
   public notifyMutation(type: string, id?: string): void {

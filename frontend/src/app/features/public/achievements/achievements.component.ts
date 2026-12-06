@@ -738,7 +738,7 @@ export class AchievementsComponent implements OnInit, OnDestroy {
     if (this.portfolioService?.dataMutated$) {
       this.syncSub = this.portfolioService.dataMutated$.subscribe((mutation) => {
         if (!mutation.type || mutation.type === 'certification') {
-          this.loadCertifications();
+          this.loadCertifications(true);
         }
       });
     }
@@ -746,15 +746,17 @@ export class AchievementsComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
-    this.loadCertifications();
+    this.loadCertifications(true);
   }
 
   public ngOnDestroy(): void {
     this.syncSub?.unsubscribe();
   }
 
-  public loadCertifications(): void {
-    this.isLoading.set(true);
+  public loadCertifications(silent = false): void {
+    if (!silent || this.items().length === 0) {
+      this.isLoading.set(true);
+    }
     this.error.set(null);
 
     this.portfolioService.getCertifications().subscribe({

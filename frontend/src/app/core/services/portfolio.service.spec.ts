@@ -503,6 +503,34 @@ describe('PortfolioService', () => {
     service.deleteAdminCv().subscribe();
     expect(apiServiceMock.delete).toHaveBeenCalledWith('/admin/cv');
   });
+
+  describe('live public refresh', () => {
+    it('should clear cached public data and emit a refresh event after the minimum gap', () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(Date.now() + 60_000);
+        apiServiceMock.get.mockReturnValue(of({ success: true, data: { _id: 'p1' } }));
+        service.getProfile().subscribe();
+        service.getProfile().subscribe();
+        expect(apiServiceMock.get).toHaveBeenCalledTimes(1);
+
+        const events: { type: string }[] = [];
+        service.dataMutated$.subscribe((e) => events.push(e));
+
+        service.refreshPublicContent();
+        expect(events).toEqual([{ type: '' }]);
+
+        service.getProfile().subscribe();
+        expect(apiServiceMock.get).toHaveBeenCalledTimes(2);
+
+        // Throttled: an immediate second refresh is ignored
+        service.refreshPublicContent();
+        expect(events.length).toBe(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });
 
 

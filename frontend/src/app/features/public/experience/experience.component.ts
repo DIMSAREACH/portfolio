@@ -538,7 +538,7 @@ export class ExperienceComponent implements OnInit, OnDestroy {
           mutation.type === 'settings' ||
           mutation.type === 'cv'
         ) {
-          this.loadExperiences();
+          this.loadExperiences(true);
         }
       });
     }
@@ -546,15 +546,17 @@ export class ExperienceComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   public onWindowFocus(): void {
-    this.loadExperiences();
+    this.loadExperiences(true);
   }
 
   public ngOnDestroy(): void {
     this.syncSub?.unsubscribe();
   }
 
-  public loadExperiences(): void {
-    this.isLoading.set(true);
+  public loadExperiences(silent = false): void {
+    if (!silent || this.experiences().length === 0) {
+      this.isLoading.set(true);
+    }
     this.error.set(null);
 
     this.portfolioService.getSettings().subscribe({
