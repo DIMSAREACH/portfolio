@@ -24,7 +24,6 @@ import {
   CountUpDirective,
   Tilt3dDirective,
   HeroScene3dComponent,
-  SkillsGlobe3dComponent,
 } from '../../../shared';
 
 // PrimeNG UI Modules
@@ -85,7 +84,6 @@ export interface TimelineItem {
     CountUpDirective,
     Tilt3dDirective,
     HeroScene3dComponent,
-    SkillsGlobe3dComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
@@ -228,12 +226,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   public readonly education = signal<Education[]>([]);
   public readonly socialLinks = signal<SocialLink[]>([]);
   public readonly settings = signal<Settings | null>(null);
-  public readonly selectedGlobeSkill = signal<string | null>(null);
-
-  public onGlobeSkillSelect(skill: Skill): void {
-    const current = this.selectedGlobeSkill();
-    this.selectedGlobeSkill.set(current === skill.name ? null : skill.name);
-  }
 
   /**
    * Social links synchronized directly from Admin CMS

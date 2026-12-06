@@ -398,22 +398,6 @@
       </p>
     </div>
 
-    <!-- Interactive 3D Skills Globe Showcase (tablet/desktop only; mobile uses the clean bento grid below) -->
-    @if (skills().length > 0) {
-      <div class="hidden md:block mb-10 max-w-4xl mx-auto">
-        @defer (on viewport) {
-          <app-skills-globe-3d
-            [skills]="skills()"
-            [height]="340"
-            [selectedSkillName]="selectedGlobeSkill()"
-            (skillSelected)="onGlobeSkillSelect($event)"
-          ></app-skills-globe-3d>
-        } @placeholder {
-          <div class="h-[340px] rounded-3xl bg-slate-100/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 animate-pulse"></div>
-        }
-      </div>
-    }
-
     <!-- Bento Grid Categories -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       @for (group of skillsGrouped(); track group.categoryName; let sIdx = $index) {
@@ -447,17 +431,9 @@
             <div class="flex flex-wrap gap-2 pt-1">
               @for (skill of group.skills; track skill._id) {
                 <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all hover:scale-[1.02]"
-                  [ngClass]="
-                    selectedGlobeSkill() === skill.name
-                      ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/30 scale-[1.05]'
-                      : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200/70 dark:border-slate-700/70 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400'
-                  "
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all hover:scale-[1.02] bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200/70 dark:border-slate-700/70 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400"
                 >
-                  <span
-                    class="w-1.5 h-1.5 rounded-full"
-                    [ngClass]="selectedGlobeSkill() === skill.name ? 'bg-white' : 'bg-indigo-500/80'"
-                  ></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500/80"></span>
                   <span>{{ skill.name }}</span>
                 </span>
               }
