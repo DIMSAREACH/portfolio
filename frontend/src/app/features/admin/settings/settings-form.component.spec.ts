@@ -1,11 +1,13 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { SettingsFormComponent } from './settings-form.component';
 import { PortfolioService } from '../../../core/services/portfolio.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { Settings } from '../../../core/models';
+import { Settings, User } from '../../../core/models';
 
 describe('SettingsFormComponent', () => {
   let component: SettingsFormComponent;
@@ -13,6 +15,11 @@ describe('SettingsFormComponent', () => {
   let portfolioServiceMock: {
     getAdminSettings: ReturnType<typeof vi.fn>;
     updateAdminSettings: ReturnType<typeof vi.fn>;
+  };
+  let authServiceMock: {
+    currentUser: ReturnType<typeof signal<User | null>>;
+    changeEmail: ReturnType<typeof vi.fn>;
+    changePassword: ReturnType<typeof vi.fn>;
   };
   let notificationServiceMock: {
     showSuccess: ReturnType<typeof vi.fn>;
@@ -39,6 +46,36 @@ describe('SettingsFormComponent', () => {
       updateAdminSettings: vi.fn().mockReturnValue(of({ success: true, data: mockSettings })),
     };
 
+    authServiceMock = {
+      currentUser: signal<User | null>({
+        _id: 'admin-1',
+        email: 'admin@portfolio.dev',
+        fullName: 'Dim Sareach',
+        role: 'admin',
+        isActive: true,
+        createdAt: '2026-09-01T00:00:00Z',
+        updatedAt: '2026-09-01T00:00:00Z',
+      }),
+      changeEmail: vi.fn().mockReturnValue(
+        of({
+          success: true,
+          data: {
+            accessToken: 'new-token',
+            user: {
+              _id: 'admin-1',
+              email: 'new@portfolio.dev',
+              fullName: 'Dim Sareach',
+              role: 'admin',
+              isActive: true,
+              createdAt: '2026-09-01T00:00:00Z',
+              updatedAt: '2026-09-01T00:00:00Z',
+            },
+          },
+        }),
+      ),
+      changePassword: vi.fn().mockReturnValue(of({ success: true, data: null })),
+    };
+
     notificationServiceMock = {
       showSuccess: vi.fn(),
       showError: vi.fn(),
@@ -49,6 +86,7 @@ describe('SettingsFormComponent', () => {
       providers: [
         provideRouter([]),
         { provide: PortfolioService, useValue: portfolioServiceMock },
+        { provide: AuthService, useValue: authServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
       ],
     }).compileComponents();
@@ -108,5 +146,65 @@ describe('SettingsFormComponent', () => {
 
     expect(component.isSaving()).toBe(false);
     expect(notificationServiceMock.showError).toHaveBeenCalledWith('Server error saving settings');
+  });
+
+  it('should update login email successfully', () => {
+    component.emailForm.patchValue({
+      newEmail: 'new@portfolio.dev',
+      currentPassword: 'CurrentPassword123!',
+    });
+
+    component.onChangeEmail();
+
+    expect(authServiceMock.changeEmail).toHaveBeenCalledWith({
+      newEmail: 'new@portfolio.dev',
+      currentPassword: 'CurrentPassword123!',
+    });
+    expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Login email updated successfully!');
+    expect(component.isUpdatingEmail()).toBe(false);
+  });
+
+  it('should reject invalid login email form', () => {
+    component.emailForm.patchValue({
+      newEmail: 'not-an-email',
+      currentPassword: '',
+    });
+
+    component.onChangeEmail();
+
+    expect(authServiceMock.changeEmail).not.toHaveBeenCalled();
+    expect(notificationServiceMock.showError).toHaveBeenCalled();
+  });
+
+  it('should update password when confirmation matches', () => {
+    component.passwordForm.patchValue({
+      currentPassword: 'CurrentPassword123!',
+      newPassword: 'BrandNewPassword456!',
+      confirmPassword: 'BrandNewPassword456!',
+    });
+
+    component.onChangePassword();
+
+    expect(authServiceMock.changePassword).toHaveBeenCalledWith({
+      currentPassword: 'CurrentPassword123!',
+      newPassword: 'BrandNewPassword456!',
+    });
+    expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Password updated successfully!');
+    expect(component.isUpdatingPassword()).toBe(false);
+  });
+
+  it('should reject password change when passwords do not match', () => {
+    component.passwordForm.patchValue({
+      currentPassword: 'CurrentPassword123!',
+      newPassword: 'BrandNewPassword456!',
+      confirmPassword: 'DifferentPassword789!',
+    });
+
+    component.onChangePassword();
+
+    expect(authServiceMock.changePassword).not.toHaveBeenCalled();
+    expect(notificationServiceMock.showError).toHaveBeenCalledWith(
+      'New password and confirmation do not match.',
+    );
   });
 });

@@ -29,3 +29,8 @@ export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
 }
+
+export interface ChangeEmailRequest {
+  currentPassword: string;
+  newEmail: string;
+}

@@ -96,8 +96,25 @@ export class AuthController {
 
   changePassword = catchAsync(async (req: Request, res: Response): Promise<void> => {
     const { currentPassword, newPassword } = req.body;
-    await authService.changePassword(req.user!.userId, currentPassword, newPassword);
+    const result = await authService.changePassword(req.user!.userId, currentPassword, newPassword);
+    if (result?.refreshToken) {
+      res.cookie('refreshToken', result.refreshToken, getRefreshCookieOptions(req));
+    }
     sendSuccess(res, null, 'Password changed successfully');
+  });
+
+  changeEmail = catchAsync(async (req: Request, res: Response): Promise<void> => {
+    const { currentPassword, newEmail } = req.body;
+    const result = await authService.changeEmail(req.user!.userId, currentPassword, newEmail);
+    res.cookie('refreshToken', result.refreshToken, getRefreshCookieOptions(req));
+    sendSuccess(
+      res,
+      {
+        user: result.user,
+        accessToken: result.accessToken,
+      },
+      'Login email updated successfully',
+    );
   });
 
   forgotPassword = catchAsync(async (req: Request, res: Response): Promise<void> => {

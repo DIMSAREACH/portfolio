@@ -10,6 +10,7 @@ import { validate } from '../middleware/validate.middleware';
 import {
   loginValidator,
   changePasswordValidator,
+  changeEmailValidator,
   forgotPasswordValidator,
   resetPasswordValidator,
 } from '../validators/auth.validator';
@@ -137,6 +138,47 @@ router.patch(
   authenticate,
   validate(changePasswordValidator),
   authController.changePassword,
+);
+
+/**
+ * @swagger
+ * /auth/change-email:
+ *   patch:
+ *     summary: Change current user login email
+ *     description: Updates the authenticated user's login email after verifying their current password.
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - currentPassword
+ *               - newEmail
+ *             properties:
+ *               currentPassword:
+ *                 type: string
+ *               newEmail:
+ *                 type: string
+ *                 format: email
+ *     responses:
+ *       200:
+ *         description: Login email updated successfully
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Incorrect current password
+ *       409:
+ *         description: Email address is already in use
+ */
+router.patch(
+  '/change-email',
+  authenticate,
+  validate(changeEmailValidator),
+  authController.changeEmail,
 );
 
 /**

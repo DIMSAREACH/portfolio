@@ -6,6 +6,7 @@ import {
   LoginCredentials,
   AuthResponse,
   ChangePasswordRequest,
+  ChangeEmailRequest,
   ApiResponse,
 } from '../models';
 
@@ -121,6 +122,21 @@ export class AuthService {
    */
   public changePassword(request: ChangePasswordRequest): Observable<ApiResponse<null>> {
     return this.apiService.patch<ApiResponse<null>>('/auth/change-password', request);
+  }
+
+  /**
+   * Change admin login email and refresh active session state
+   */
+  public changeEmail(request: ChangeEmailRequest): Observable<ApiResponse<AuthResponse>> {
+    return this.apiService
+      .patch<ApiResponse<AuthResponse>>('/auth/change-email', request)
+      .pipe(
+        tap((response) => {
+          if (response?.data?.accessToken && response?.data?.user) {
+            this.setSession(response.data.user, response.data.accessToken);
+          }
+        }),
+      );
   }
 
   /**

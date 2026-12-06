@@ -5,7 +5,7 @@ import Profile from '../models/Profile';
 import config from '../config/environment';
 import logger from '../utils/logger';
 import emailService from './email.service';
-import { UnauthorizedError, NotFoundError, BadRequestError } from '../utils/AppError';
+import { UnauthorizedError, NotFoundError, BadRequestError, ConflictError } from '../utils/AppError';
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -151,7 +151,7 @@ export class AuthService {
     userId: string,
     currentPassword: string,
     newPassword: string,
-  ): Promise<void> {
+  ): Promise<{ refreshToken: string }> {
     const user = await User.findById(userId);
     if (!user) {
       throw new NotFoundError('User not found');
@@ -165,6 +165,59 @@ export class AuthService {
     user.password = newPassword;
     user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await user.save();
+
+    const refreshToken = generateRefreshToken(user._id.toString(), user.tokenVersion);
+    return { refreshToken };
+  }
+
+  /**
+   * Change current authenticated user's login email
+   */
+  async changeEmail(
+    userId: string,
+    currentPassword: string,
+    newEmail: string,
+  ): Promise<LoginResult> {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new NotFoundError('User not found');
+    }
+
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      throw new UnauthorizedError('Current password is incorrect');
+    }
+
+    const normalizedEmail = newEmail ? newEmail.toLowerCase().trim() : '';
+    if (!normalizedEmail) {
+      throw new BadRequestError('Please provide a valid email address');
+    }
+
+    if (user.email.toLowerCase() === normalizedEmail) {
+      throw new BadRequestError('New email must be different from your current email');
+    }
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+      _id: { $ne: user._id },
+    });
+    if (existingUser) {
+      throw new ConflictError('Email address is already in use');
+    }
+
+    user.email = normalizedEmail;
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+    await user.save();
+
+    const id = user._id.toString();
+    const accessToken = generateAccessToken(id, user.role);
+    const refreshToken = generateRefreshToken(id, user.tokenVersion);
+
+    return {
+      user: sanitizeUser(user),
+      accessToken,
+      refreshToken,
+    };
   }
 
   /**

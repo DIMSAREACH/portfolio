@@ -31,6 +31,22 @@ export const changePasswordValidator: ValidationChain[] = [
 ];
 
 /**
+ * Validation rules for PATCH /api/v1/auth/change-email
+ */
+export const changeEmailValidator: ValidationChain[] = [
+  body('currentPassword')
+    .notEmpty()
+    .withMessage('Current password is required'),
+  body('newEmail')
+    .trim()
+    .notEmpty()
+    .withMessage('New email is required')
+    .isEmail()
+    .withMessage('Please provide a valid email address')
+    .normalizeEmail(),
+];
+
+/**
  * Validation rules for POST /api/v1/auth/forgot-password
  */
 export const forgotPasswordValidator: ValidationChain[] = [
@@ -61,6 +77,7 @@ export const resetPasswordValidator: ValidationChain[] = [
 export default {
   loginValidator,
   changePasswordValidator,
+  changeEmailValidator,
   forgotPasswordValidator,
   resetPasswordValidator,
 };

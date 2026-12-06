@@ -28,6 +28,7 @@ describe('Auth Endpoints Integration Tests (/api/v1/auth)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUserInstance.email = 'admin@portfolio.dev';
     mockUserInstance.comparePassword.mockResolvedValue(true);
     mockUserInstance.save.mockResolvedValue(mockUserInstance);
   });
@@ -262,6 +263,62 @@ describe('Auth Endpoints Integration Tests (/api/v1/auth)', () => {
 
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
+    });
+  });
+
+  describe('PATCH /api/v1/auth/change-email', () => {
+    it('should return 200 and update email with valid current password', async () => {
+      const validAccessToken = generateAccessToken(dummyUserId, 'admin');
+      jest.spyOn(User, 'findById').mockResolvedValue(mockUserInstance as any);
+      jest.spyOn(User, 'findOne').mockResolvedValue(null);
+
+      const res = await request(app)
+        .patch('/api/v1/auth/change-email')
+        .set('Authorization', `Bearer ${validAccessToken}`)
+        .send({
+          currentPassword: 'CurrentPassword123!',
+          newEmail: 'updated@portfolio.dev',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.accessToken).toBeDefined();
+      expect(res.body.message).toBe('Login email updated successfully');
+      expect(mockUserInstance.save).toHaveBeenCalled();
+    });
+
+    it('should return 400 when new email is invalid', async () => {
+      const validAccessToken = generateAccessToken(dummyUserId, 'admin');
+
+      const res = await request(app)
+        .patch('/api/v1/auth/change-email')
+        .set('Authorization', `Bearer ${validAccessToken}`)
+        .send({
+          currentPassword: 'CurrentPassword123!',
+          newEmail: 'not-an-email',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toBe('Validation failed');
+    });
+
+    it('should return 401 when current password is wrong', async () => {
+      const validAccessToken = generateAccessToken(dummyUserId, 'admin');
+      mockUserInstance.comparePassword.mockResolvedValue(false);
+      jest.spyOn(User, 'findById').mockResolvedValue(mockUserInstance as any);
+
+      const res = await request(app)
+        .patch('/api/v1/auth/change-email')
+        .set('Authorization', `Bearer ${validAccessToken}`)
+        .send({
+          currentPassword: 'WrongPassword!',
+          newEmail: 'updated@portfolio.dev',
+        });
+
+      expect(res.status).toBe(401);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toBe('Current password is incorrect');
     });
   });
 

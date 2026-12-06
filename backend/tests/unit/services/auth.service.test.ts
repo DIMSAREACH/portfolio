@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals
 import mongoose from 'mongoose';
 import User from '../../../src/models/User';
 import authService from '../../../src/services/auth.service';
-import { UnauthorizedError, NotFoundError, BadRequestError } from '../../../src/utils/AppError';
+import { UnauthorizedError, NotFoundError, BadRequestError, ConflictError } from '../../../src/utils/AppError';
 import * as jwtUtils from '../../../src/utils/jwt';
 import emailService from '../../../src/services/email.service';
 
@@ -30,6 +30,7 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUserInstance.email = 'admin@portfolio.dev';
     mockUserInstance.comparePassword.mockResolvedValue(true);
     mockUserInstance.save.mockResolvedValue(mockUserInstance);
   });
@@ -184,6 +185,51 @@ describe('AuthService', () => {
       await expect(
         authService.changePassword(dummyUserId.toString(), 'wrongPassword', 'newPassword'),
       ).rejects.toThrow(UnauthorizedError);
+    });
+  });
+
+  describe('changeEmail', () => {
+    it('should update login email and return fresh tokens when current password matches', async () => {
+      jest.spyOn(User, 'findById').mockResolvedValue(mockUserInstance as any);
+      jest.spyOn(User, 'findOne').mockResolvedValue(null);
+
+      const result = await authService.changeEmail(
+        dummyUserId.toString(),
+        'currentPass123',
+        'newadmin@portfolio.dev',
+      );
+
+      expect(mockUserInstance.comparePassword).toHaveBeenCalledWith('currentPass123');
+      expect(mockUserInstance.email).toBe('newadmin@portfolio.dev');
+      expect(mockUserInstance.save).toHaveBeenCalled();
+      expect(result.accessToken).toBeDefined();
+      expect(result.refreshToken).toBeDefined();
+    });
+
+    it('should throw UnauthorizedError if current password does not match', async () => {
+      mockUserInstance.comparePassword.mockResolvedValue(false);
+      jest.spyOn(User, 'findById').mockResolvedValue(mockUserInstance as any);
+
+      await expect(
+        authService.changeEmail(dummyUserId.toString(), 'wrongPass', 'newadmin@portfolio.dev'),
+      ).rejects.toThrow(UnauthorizedError);
+    });
+
+    it('should throw BadRequestError if new email matches current email', async () => {
+      jest.spyOn(User, 'findById').mockResolvedValue(mockUserInstance as any);
+
+      await expect(
+        authService.changeEmail(dummyUserId.toString(), 'currentPass123', 'admin@portfolio.dev'),
+      ).rejects.toThrow(BadRequestError);
+    });
+
+    it('should throw ConflictError if email is already used by another account', async () => {
+      jest.spyOn(User, 'findById').mockResolvedValue(mockUserInstance as any);
+      jest.spyOn(User, 'findOne').mockResolvedValue({ _id: new mongoose.Types.ObjectId() } as any);
+
+      await expect(
+        authService.changeEmail(dummyUserId.toString(), 'currentPass123', 'taken@portfolio.dev'),
+      ).rejects.toThrow(ConflictError);
     });
   });
 
