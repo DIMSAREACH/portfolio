@@ -53,36 +53,6 @@
   filter: drop-shadow(0 2px 14px rgba(11, 16, 36, 0.65));
 }
 
-/* 3D Glass Prism Stage Backdrop across Featured Projects, Skills, and Professional Journey */
-.sections-3d-bg-img {
-  opacity: 0.92;
-  filter: contrast(1.04) saturate(1.06);
-}
-
-:host-context(.dark) .sections-3d-bg-img {
-  opacity: 0.85;
-}
-
-.sections-3d-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(11, 16, 38, 0.42) 0%,
-    rgba(11, 16, 38, 0.24) 50%,
-    rgba(11, 16, 38, 0.48) 100%
-  );
-}
-
-.sections-3d-stage .glass-card {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 18px 40px -12px rgba(2, 6, 23, 0.45);
-}
-
-:host-context(.dark) .sections-3d-stage .glass-card {
-  background: rgba(15, 23, 42, 0.78);
-  border-color: rgba(99, 102, 241, 0.28);
-}
-
 /* Ambient Glows & Background Elements */
 .hero-glow {
   background: radial-gradient(

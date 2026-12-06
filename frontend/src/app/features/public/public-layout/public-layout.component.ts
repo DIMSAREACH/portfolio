@@ -4,7 +4,7 @@ import { RouterOutlet, Router, RouterLink, NavigationEnd, ActivatedRoute } from 
 import { Subscription, catchError, filter, of } from 'rxjs';
 import { ScrollTopModule } from 'primeng/scrolltop';
 import { ArrowUp } from '@primeicons/angular/arrow-up';
-import { HeaderComponent, FooterComponent } from '../../../shared';
+import { HeaderComponent, FooterComponent, HeroScene3dComponent } from '../../../shared';
 import { SeoService } from '../../../core/services/seo.service';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -19,6 +19,7 @@ import { LanguageService } from '../../../core/services/language.service';
     RouterLink,
     HeaderComponent,
     FooterComponent,
+    HeroScene3dComponent,
     ScrollTopModule,
     ArrowUp,
   ],
@@ -57,6 +58,20 @@ import { LanguageService } from '../../../core/services/language.service';
       <div
         class="min-h-screen flex flex-col bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300 relative"
       >
+        <!-- Global Interactive 3D WebGL Background across all public pages -->
+        <div
+          class="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+          aria-hidden="true"
+        >
+          @defer (on timer(1200ms)) {
+            <app-hero-scene-3d mode="hero" [intensity]="0.85"></app-hero-scene-3d>
+          } @placeholder {
+            <div class="w-full h-full"></div>
+          }
+          <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-500/8 dark:bg-indigo-500/12 rounded-full blur-3xl"></div>
+          <div class="absolute bottom-0 -right-24 w-96 h-96 bg-purple-500/8 dark:bg-purple-500/12 rounded-full blur-3xl"></div>
+        </div>
+
         @if (maintenanceMode()) {
           <div class="bg-amber-500 text-slate-950 text-xs font-bold py-1.5 px-4 text-center flex items-center justify-center gap-2 z-[60]">
             <i class="pi pi-exclamation-triangle text-xs"></i>
@@ -72,10 +87,10 @@ import { LanguageService } from '../../../core/services/language.service';
           Skip to main content
         </a>
         <app-header class="sticky top-0 z-50 block w-full"></app-header>
-        <main class="flex-1" id="main-content" tabindex="-1">
+        <main class="flex-1 relative z-10" id="main-content" tabindex="-1">
           <router-outlet></router-outlet>
         </main>
-        <app-footer></app-footer>
+        <app-footer class="relative z-10"></app-footer>
 
         <!-- PrimeNG Scroll Top Floating Button -->
         <p-scrolltop
