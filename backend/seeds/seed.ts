@@ -91,9 +91,9 @@ export const PROFILE_SEED = {
     kh: 'ចូលរួមចំណែកក្នុងគម្រោងសូហ្វវែរដែលមានអត្ថន័យ អភិវឌ្ឍសមត្ថភាពវិស្វកម្មវិជ្ជាជីវៈ និងបង្កើតដំណោះស្រាយដែលដោះស្រាយតម្រូវការពិភពពិត។',
   },
   profileImage:
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=480&q=75&fm=webp&auto=format&fit=crop',
   aboutImage:
-    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=480&q=75&fm=webp&auto=format&fit=crop',
   email: 'dimsareach009@gmail.com',
   phone: '071 28 32 071',
   location: {
@@ -456,7 +456,7 @@ export const CERTIFICATIONS_SEED = [
     credentialId: 'META-FE-982341',
     credentialUrl: 'https://coursera.org/verify/meta-fe-982341',
     image:
-      'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=480&q=75&fm=webp&auto=format&fit=crop',
     description: {
       en: 'Demonstrated proficiency in React, JavaScript ES6+, UI/UX principles, and modern frontend testing.',
       kh: 'បង្ហាញពីជំនាញក្នុង React, JavaScript ES6+, គោលការណ៍ UI/UX និងការធ្វើតេស្តផ្នែកខាងមុខ។',
@@ -476,7 +476,7 @@ export const CERTIFICATIONS_SEED = [
     credentialId: 'AWS-CCP-554129',
     credentialUrl: 'https://aws.amazon.com/verification/AWS-CCP-554129',
     image:
-      'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=480&q=75&fm=webp&auto=format&fit=crop',
     description: {
       en: 'Validated foundational understanding of AWS Cloud services, security, architecture, and pricing.',
       kh: 'បញ្ជាក់ការយល់ដឹងជាមូលដ្ឋានអំពីសេវាកម្ម Cloud របស់ AWS សន្តិសុខ ស្ថាបត្យកម្ម និងតម្លៃ។',
@@ -572,9 +572,9 @@ export const getProjectsSeed = (categoryMap: Map<string, Types.ObjectId>) => [
     technologies: ['React', 'Django', 'Django REST Framework', 'PostgreSQL', 'YOLO', 'OpenCV', 'OCR'],
     category: categoryMap.get('ai-ml') || new Types.ObjectId(),
     mainImage:
-      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=480&q=75&fm=webp&auto=format&fit=crop',
     screenshots: [
-      'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=480&q=75&fm=webp&auto=format&fit=crop',
     ],
     githubUrl: 'https://github.com/dimsareach/camtraffic-ai',
     liveUrl: 'https://camtraffic.demo.dev',
@@ -622,9 +622,9 @@ export const getProjectsSeed = (categoryMap: Map<string, Types.ObjectId>) => [
     technologies: ['Angular', 'Node.js', 'Express.js', 'MongoDB', 'TypeScript'],
     category: categoryMap.get('web-application') || new Types.ObjectId(),
     mainImage:
-      'https://images.unsplash.com/photo-1576602976047-174e57a47881?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1576602976047-174e57a47881?w=480&q=75&fm=webp&auto=format&fit=crop',
     screenshots: [
-      'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=480&q=75&fm=webp&auto=format&fit=crop',
     ],
     githubUrl: 'https://github.com/dimsareach/pharmacy-pos',
     liveUrl: 'https://pharmacy-pos.demo.dev',
@@ -672,9 +672,9 @@ export const getProjectsSeed = (categoryMap: Map<string, Types.ObjectId>) => [
     technologies: ['Angular', 'TypeScript', 'Node.js', 'Express.js', 'MongoDB', 'Docker'],
     category: categoryMap.get('system-design') || new Types.ObjectId(),
     mainImage:
-      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=480&q=75&fm=webp&auto=format&fit=crop',
     screenshots: [
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=480&q=75&fm=webp&auto=format&fit=crop',
     ],
     githubUrl: 'https://github.com/dimsareach/portfolio-cms',
     liveUrl: 'https://dimsareach.dev',
@@ -722,9 +722,9 @@ export const getProjectsSeed = (categoryMap: Map<string, Types.ObjectId>) => [
     technologies: ['Flutter', 'Dart', 'Node.js', 'Express.js', 'MongoDB', 'Firebase'],
     category: categoryMap.get('mobile-app') || new Types.ObjectId(),
     mainImage:
-      'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=480&q=75&fm=webp&auto=format&fit=crop',
     screenshots: [
-      'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=480&q=75&fm=webp&auto=format&fit=crop',
     ],
     githubUrl: 'https://github.com/dimsareach/smart-campus-mobile',
     liveUrl: 'https://campus.demo.dev',
@@ -772,9 +772,9 @@ export const getProjectsSeed = (categoryMap: Map<string, Types.ObjectId>) => [
     technologies: ['React', 'Next.js', 'Tailwind CSS', 'Node.js', 'PostgreSQL', 'Redis', 'KHQR'],
     category: categoryMap.get('web-application') || new Types.ObjectId(),
     mainImage:
-      'https://images.unsplash.com/photo-1557821552-17105176677c?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1557821552-17105176677c?w=480&q=75&fm=webp&auto=format&fit=crop',
     screenshots: [
-      'https://images.unsplash.com/photo-1556742049-0a67c5574f73?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=480&q=75&fm=webp&auto=format&fit=crop',
     ],
     githubUrl: 'https://github.com/dimsareach/angkor-mart-ecommerce',
     liveUrl: 'https://angkormart.demo.dev',
@@ -822,9 +822,9 @@ export const getProjectsSeed = (categoryMap: Map<string, Types.ObjectId>) => [
     technologies: ['Go', 'Docker', 'Redis', 'Kafka', 'Prometheus', 'Grafana', 'Kubernetes'],
     category: categoryMap.get('system-design') || new Types.ObjectId(),
     mainImage:
-      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=480&q=75&fm=webp&auto=format&fit=crop',
     screenshots: [
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=480&q=75&fm=webp&auto=format&fit=crop',
     ],
     githubUrl: 'https://github.com/dimsareach/distributed-event-engine',
     liveUrl: 'https://events.demo.dev',
@@ -861,7 +861,7 @@ export const MESSAGES_SEED = [
 export const MEDIA_SEED = [
   {
     fileName: 'dim_sareach_profile.jpg',
-    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&auto=format&fit=crop',
+    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=480&q=75&fm=webp&auto=format&fit=crop',
     publicId: 'portfolio/media/dim_sareach_profile',
     mimeType: 'image/jpeg',
     size: 245000,
@@ -872,7 +872,7 @@ export const MEDIA_SEED = [
   },
   {
     fileName: 'camtraffic_hero.jpg',
-    url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop',
+    url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=480&q=75&fm=webp&auto=format&fit=crop',
     publicId: 'portfolio/media/camtraffic_hero',
     mimeType: 'image/jpeg',
     size: 480000,

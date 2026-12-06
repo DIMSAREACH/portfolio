@@ -31,10 +31,10 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
-    <!-- Preconnect to Google Fonts & R2 Media CDN -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <!-- Preconnect to actively used third-party origins -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://pub-d0f792b7b8954d0c827af22c7b8e663d.r2.dev" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <link rel="preconnect" href="https://gateway.umami.is" crossorigin />
 
     <!-- Google Fonts: Trimmed weights for faster FCP/LCP -->
     <link
@@ -42,8 +42,8 @@
       rel="stylesheet"
     />
 
-    <!-- Anti-FOUC theme initialization script (externalized for strict CSP without unsafe-inline scripts) -->
-    <script src="theme-init.js"></script>
+    <!-- Anti-FOUC theme initialization script (deferred to avoid render-blocking; runs before main.js) -->
+    <script defer src="theme-init.js"></script>
 
     <!-- Umami Privacy-First Analytics -->
     <script defer src="https://cloud.umami.is/script.js" data-website-id="6303c933-642b-4848-8575-c8dab6c9c35a"></script>

@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, HostListener, ElementRef, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { forkJoin, catchError, of, Subscription, tap } from 'rxjs';
+import { forkJoin, catchError, of, Subscription, switchMap, tap } from 'rxjs';
 import { PortfolioService } from '../../../core/services/portfolio.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
@@ -214,6 +214,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.resizeListener = null;
     }
     this.syncSub?.unsubscribe();
+    this.loadSub?.unsubscribe();
     this.seoService.removeStructuredData('seo-home-schema');
   }
 
@@ -317,6 +318,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   private syncSub?: Subscription;
+  private loadSub?: Subscription;
 
   public ngOnInit(): void {
     this.updateSlidesPerPage();
@@ -368,7 +370,11 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.isLoading.set(true);
     }
 
-    forkJoin({
+    this.loadSub?.unsubscribe();
+
+    // Wave 1: prioritize hero-critical endpoints (profile, social links, settings) so the LCP hero image
+    // is discovered immediately without competing against below-the-fold API requests.
+    const heroWave$ = forkJoin({
       profile: this.portfolioService.getProfile().pipe(
         tap((res) => {
           if (res?.data) {
@@ -377,11 +383,6 @@ export class HomeComponent implements OnInit, OnDestroy {
         }),
         catchError(() => of(null)),
       ),
-      projects: this.portfolioService.getFeaturedProjects(6).pipe(catchError(() => of(null))),
-      allProjects: this.portfolioService.getProjects({ limit: 1 }).pipe(catchError(() => of(null))),
-      skills: this.portfolioService.getSkills().pipe(catchError(() => of(null))),
-      experiences: this.portfolioService.getExperiences().pipe(catchError(() => of(null))),
-      education: this.portfolioService.getEducation().pipe(catchError(() => of(null))),
       socialLinks: this.portfolioService.getSocialLinks().pipe(
         tap((res) => {
           if (res?.data) {
@@ -398,62 +399,69 @@ export class HomeComponent implements OnInit, OnDestroy {
         }),
         catchError(() => of(null)),
       ),
-    }).subscribe({
-      next: (results) => {
-        if (results.profile?.data) {
-          this.profile.set(results.profile.data);
-        }
-        if (results.projects?.data) {
-          const projectData = results.projects.data;
-          const items =
-            'items' in projectData
-              ? projectData.items
-              : (projectData as unknown as Project[]);
-          this.featuredProjects.set(items || []);
-        } else {
-          this.featuredProjects.set([]);
-        }
-
-        if (results.allProjects?.data?.pagination?.total !== undefined) {
-          this.totalProjectsCount.set(results.allProjects.data.pagination.total);
-        } else if (results.projects?.data) {
-          const projectData = results.projects.data;
-          const items =
-            'items' in projectData
-              ? projectData.items
-              : (projectData as unknown as Project[]);
-          const total =
-            'pagination' in projectData && projectData.pagination?.total !== undefined
-              ? projectData.pagination.total
-              : (items?.length || 0);
-          this.totalProjectsCount.set(total);
-        } else {
-          this.totalProjectsCount.set(0);
-        }
-        if (results.skills?.data) {
-          this.skills.set(results.skills.data);
-        }
-        if (results.experiences?.data) {
-          this.experiences.set(results.experiences.data);
-        }
-        if (results.education?.data) {
-          this.education.set(results.education.data);
-        }
-        if (results.socialLinks?.data) {
-          this.socialLinks.set(results.socialLinks.data);
-        }
-        if (results.settings?.data) {
-          this.settings.set(results.settings.data);
-        }
-        this.updateHomeStructuredData();
-        this.lastLoadedTimestamp = Date.now();
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.lastLoadedTimestamp = Date.now();
-        this.isLoading.set(false);
-      },
     });
+
+    // Wave 2: load below-the-fold sections once hero data has been received.
+    this.loadSub = heroWave$
+      .pipe(
+        tap((hero) => {
+          if (hero.profile?.data) {
+            this.profile.set(hero.profile.data);
+          }
+          if (hero.socialLinks?.data) {
+            this.socialLinks.set(hero.socialLinks.data);
+          }
+          if (hero.settings?.data) {
+            this.settings.set(hero.settings.data);
+          }
+        }),
+        switchMap(() =>
+          forkJoin({
+            projects: this.portfolioService.getFeaturedProjects(6).pipe(catchError(() => of(null))),
+            skills: this.portfolioService.getSkills().pipe(catchError(() => of(null))),
+            experiences: this.portfolioService.getExperiences().pipe(catchError(() => of(null))),
+            education: this.portfolioService.getEducation().pipe(catchError(() => of(null))),
+          }),
+        ),
+      )
+      .subscribe({
+        next: (results) => {
+          if (results.projects?.data) {
+            const projectData = results.projects.data;
+            const items =
+              'items' in projectData
+                ? projectData.items
+                : (projectData as unknown as Project[]);
+            this.featuredProjects.set(items || []);
+
+            const total =
+              'pagination' in projectData && projectData.pagination?.total !== undefined
+                ? projectData.pagination.total
+                : (items?.length || 0);
+            this.totalProjectsCount.set(total);
+          } else {
+            this.featuredProjects.set([]);
+            this.totalProjectsCount.set(0);
+          }
+
+          if (results.skills?.data) {
+            this.skills.set(results.skills.data);
+          }
+          if (results.experiences?.data) {
+            this.experiences.set(results.experiences.data);
+          }
+          if (results.education?.data) {
+            this.education.set(results.education.data);
+          }
+          this.updateHomeStructuredData();
+          this.lastLoadedTimestamp = Date.now();
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.lastLoadedTimestamp = Date.now();
+          this.isLoading.set(false);
+        },
+      });
   }
 
   private updateHomeStructuredData(): void {

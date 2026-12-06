@@ -256,7 +256,13 @@ export class SkillsGlobe3dComponent implements OnChanges, AfterViewInit, OnDestr
     this.pillButtonsDirty = true;
     this.attachInteractions();
     this.projectSkillPills();
-    void this.initWebGLSphere();
+
+    // Skip heavy Three.js WebGL sphere on compact mobile viewports or reduced-motion;
+    // the interactive 3D-projected CSS skill pills remain fully functional without downloading three.js.
+    const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+    if (!this.prefersReducedMotion && !isCompactViewport) {
+      void this.initWebGLSphere();
+    }
 
     if (!this.prefersReducedMotion) {
       this.startLoop();

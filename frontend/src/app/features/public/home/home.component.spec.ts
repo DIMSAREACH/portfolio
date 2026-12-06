@@ -248,7 +248,6 @@ describe('HomeComponent', () => {
   it('should load all home data on initialization', () => {
     expect(portfolioServiceMock.getProfile).toHaveBeenCalled();
     expect(portfolioServiceMock.getFeaturedProjects).toHaveBeenCalledWith(6);
-    expect(portfolioServiceMock.getProjects).toHaveBeenCalledWith({ limit: 1 });
     expect(portfolioServiceMock.getSkills).toHaveBeenCalled();
     expect(portfolioServiceMock.getExperiences).toHaveBeenCalled();
     expect(portfolioServiceMock.getEducation).toHaveBeenCalled();
