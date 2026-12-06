@@ -29,6 +29,7 @@ export interface Config {
   R2_PUBLIC_URL?: string;
   R2_ENDPOINT?: string;
   RESEND_API_KEY?: string;
+  SENTRY_DSN?: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -107,6 +108,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     R2_PUBLIC_URL: env.R2_PUBLIC_URL || '',
     R2_ENDPOINT: env.R2_ENDPOINT || '',
     RESEND_API_KEY: env.RESEND_API_KEY || '',
+    SENTRY_DSN: env.SENTRY_DSN || '',
   };
 }
 

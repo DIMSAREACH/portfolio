@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { FieldError } from '../utils/AppError';
 import config from '../config/environment';
+import { captureBackendException } from '../config/sentry';
 import logger from '../utils/logger';
 
 export interface ErrorResponse {
@@ -26,7 +27,7 @@ export interface ExtendedError extends Partial<Error> {
 
 export function errorHandler(
   err: ExtendedError,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction,
 ): void {
@@ -87,11 +88,16 @@ export function errorHandler(
     isOperational = true;
   }
 
-  // Log non-operational or 500 server errors
+  // Log non-operational or 500 server errors and forward them to Sentry
   if (!isOperational || statusCode >= 500) {
     logger.error(`${err.name || 'Error'}: ${err.message}`, {
       statusCode,
       stack: err.stack,
+    });
+    captureBackendException(err, {
+      statusCode,
+      method: req?.method,
+      path: req?.originalUrl,
     });
   }
 

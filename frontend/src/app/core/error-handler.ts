@@ -1,10 +1,17 @@
-import { ErrorHandler, Injectable } from '@angular/core';
+import { ErrorHandler, Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { SentryService } from './services/sentry.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GlobalErrorHandler implements ErrorHandler {
+  private readonly sentryService = inject(SentryService, { optional: true });
+
+  constructor() {
+    this.sentryService?.scheduleInit();
+  }
+
   handleError(error: unknown): void {
     if (!error) {
       return;
@@ -19,6 +26,12 @@ export class GlobalErrorHandler implements ErrorHandler {
         message: error.message,
         error: error.error,
       });
+      if (error.status >= 500) {
+        this.sentryService?.captureError(
+          new Error(`HTTP ${error.status} ${error.statusText || 'Server Error'}: ${error.url || 'unknown'}`),
+          { status: error.status, url: error.url, message: error.message },
+        );
+      }
       return;
     }
 
@@ -28,6 +41,7 @@ export class GlobalErrorHandler implements ErrorHandler {
       if (error.cause) {
         console.error('[GlobalErrorHandler] Error Cause:', error.cause);
       }
+      this.sentryService?.captureError(error);
       return;
     }
 

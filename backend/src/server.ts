@@ -1,5 +1,10 @@
 import { Server } from 'http';
 import config from './config/environment';
+import { initSentry, captureBackendException, flushSentry } from './config/sentry';
+
+// Initialize Sentry as early as possible before loading Express routes/middleware
+initSentry();
+
 import app from './app';
 import logger from './utils/logger';
 import { connectDatabase, disconnectDatabase } from './config/database';
@@ -82,6 +87,7 @@ export const handleGracefulShutdown = async (signal: string): Promise<void> => {
       }
 
       try {
+        await flushSentry();
         await disconnectDatabase();
         process.exit(closeErr ? 1 : 0);
       } catch (dbErr) {
@@ -91,6 +97,7 @@ export const handleGracefulShutdown = async (signal: string): Promise<void> => {
     });
   } else {
     try {
+      await flushSentry();
       await disconnectDatabase();
       process.exit(0);
     } catch (dbErr) {
@@ -111,10 +118,12 @@ process.on('SIGTERM', () => {
 // Unhandled error handlers
 process.on('unhandledRejection', (reason: unknown) => {
   logger.error('Unhandled Promise Rejection:', reason);
+  captureBackendException(reason, { source: 'unhandledRejection' });
 });
 
 process.on('uncaughtException', (error: Error) => {
   logger.error('Uncaught Exception:', error);
+  captureBackendException(error, { source: 'uncaughtException' });
   handleGracefulShutdown('UNCAUGHT_EXCEPTION');
 });
 
